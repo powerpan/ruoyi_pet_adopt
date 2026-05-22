@@ -4,20 +4,13 @@
       <span class="brand-mark">宠</span>
       <span class="brand-copy">
         <strong>宠物领养平台</strong>
-        <small>Pet Community</small>
+        <small>Pet Adopt</small>
       </span>
     </div>
     <nav class="nav">
-      <router-link to="/" data-tone="P"><i class="el-icon-s-home"></i>首页</router-link>
-      <router-link to="/adoptions" data-tone="O"><i class="el-icon-guide"></i>我要领养</router-link>
+      <router-link to="/"><i class="el-icon-s-home"></i>首页</router-link>
+      <router-link to="/adoptions"><i class="el-icon-guide"></i>我要领养</router-link>
       <router-link v-if="token" to="/adoption-manage"><i class="el-icon-s-management"></i>我的领养</router-link>
-      <router-link to="/topics" data-tone="W"><i class="el-icon-collection-tag"></i>话题</router-link>
-      <router-link to="/publish" data-tone="E"><i class="el-icon-edit-outline"></i>发布</router-link>
-      <router-link v-if="token" to="/favorites" data-tone="R"><i class="el-icon-star-off"></i>收藏</router-link>
-      <router-link v-if="token" to="/pets" data-tone="P"><i class="el-icon-document"></i>宠物</router-link>
-      <router-link to="/services" data-tone="A"><i class="el-icon-location-outline"></i>服务</router-link>
-      <router-link v-if="hasMerchant" to="/merchant"><i class="el-icon-office-building"></i>商家</router-link>
-      <router-link to="/health" data-tone="N"><i class="el-icon-first-aid-kit"></i>健康</router-link>
       <router-link to="/me"><i class="el-icon-user"></i>我的</router-link>
     </nav>
     <div class="actions">
@@ -30,10 +23,7 @@
           <span class="user-entry">{{ name || '已登录' }}<i class="el-icon-arrow-down el-icon--right"></i></span>
           <el-dropdown-menu slot="dropdown">
             <el-dropdown-item @click.native="$router.push('/notifications')">通知中心</el-dropdown-item>
-            <el-dropdown-item @click.native="$router.push('/favorites')">我的收藏</el-dropdown-item>
-            <el-dropdown-item @click.native="$router.push('/pets')">宠物档案</el-dropdown-item>
             <el-dropdown-item @click.native="$router.push('/me')">个人主页</el-dropdown-item>
-            <el-dropdown-item v-if="hasMerchant" @click.native="$router.push('/merchant')">商家工作台</el-dropdown-item>
             <el-dropdown-item divided @click.native="logout">退出登录</el-dropdown-item>
           </el-dropdown-menu>
         </el-dropdown>
@@ -44,13 +34,12 @@
 
 <script>
 import { mapGetters } from 'vuex'
-import { getUnreadNotificationCount, listMyMerchants } from '@/api/pet'
+import { getUnreadNotificationCount } from '@/api/pet'
 
 export default {
   name: 'Header',
   data() {
     return {
-      hasMerchant: false,
       unreadCount: 0,
       noticeTimer: null
     }
@@ -62,39 +51,24 @@ export default {
     token: {
       immediate: true,
       handler() {
-        this.refreshMerchantEntry()
         this.refreshUnreadCount()
       }
     },
     '$route.path'() {
-      this.refreshMerchantEntry()
       this.refreshUnreadCount()
     }
   },
   mounted() {
-    window.addEventListener('pet-merchant-updated', this.refreshMerchantEntry)
     window.addEventListener('pet-notification-updated', this.refreshUnreadCount)
     this.noticeTimer = window.setInterval(this.refreshUnreadCount, 30000)
   },
   beforeDestroy() {
-    window.removeEventListener('pet-merchant-updated', this.refreshMerchantEntry)
     window.removeEventListener('pet-notification-updated', this.refreshUnreadCount)
     if (this.noticeTimer) {
       window.clearInterval(this.noticeTimer)
     }
   },
   methods: {
-    refreshMerchantEntry() {
-      if (!this.token) {
-        this.hasMerchant = false
-        return
-      }
-      listMyMerchants({ pageNum: 1, pageSize: 1 }, { noErrorMessage: true }).then(res => {
-        this.hasMerchant = (res.rows || []).length > 0
-      }).catch(() => {
-        this.hasMerchant = false
-      })
-    },
     refreshUnreadCount() {
       if (!this.token) {
         this.unreadCount = 0
@@ -108,7 +82,6 @@ export default {
     },
     logout() {
       this.$store.dispatch('LogOut').finally(() => {
-        this.hasMerchant = false
         this.unreadCount = 0
         this.$router.push('/')
       })
@@ -194,19 +167,6 @@ export default {
   overflow: hidden;
   transition: background .18s ease, color .18s ease;
 }
-.nav a[data-tone]::before {
-  content: attr(data-tone);
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) rotate(-8deg);
-  color: rgba(18, 86, 78, .1);
-  font-size: 46px;
-  font-weight: 300;
-  line-height: .8;
-  pointer-events: none;
-  user-select: none;
-}
 .nav a.router-link-exact-active {
   color: var(--pet-primary);
   font-weight: 700;
@@ -252,6 +212,7 @@ export default {
     order: 3;
     width: 100%;
     overflow-x: auto;
+    justify-content: flex-start;
   }
   .actions {
     min-width: auto;

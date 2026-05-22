@@ -327,7 +327,6 @@ INSERT INTO `sys_dict_type` (`dict_id`, `dict_name`, `dict_type`, `status`, `cre
 (9, '操作类型', 'sys_oper_type', '0', 'admin', NOW(), '', NULL, '操作类型列表'),
 (10, '系统状态', 'sys_common_status', '0', 'admin', NOW(), '', NULL, '登录状态列表'),
 (101, '宠物类型', 'pet_species', '0', 'admin', NOW(), '', NULL, '宠物类型'),
-(102, '宠物服务类型', 'pet_service_type', '0', 'admin', NOW(), '', NULL, '宠物本地服务类型'),
 (103, '审核状态', 'pet_audit_status', '0', 'admin', NOW(), '', NULL, '宠物业务审核状态');
 
 INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value`, `dict_type`, `css_class`, `list_class`, `is_default`, `status`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES
@@ -347,10 +346,6 @@ INSERT INTO `sys_dict_data` (`dict_code`, `dict_sort`, `dict_label`, `dict_value
 (101, 1, '猫', 'cat', 'pet_species', '', 'primary', 'Y', '0', 'admin', NOW(), '', NULL, '猫'),
 (102, 2, '狗', 'dog', 'pet_species', '', 'success', 'N', '0', 'admin', NOW(), '', NULL, '狗'),
 (103, 3, '其他', 'other', 'pet_species', '', 'info', 'N', '0', 'admin', NOW(), '', NULL, '其他宠物'),
-(110, 1, '洗护美容', 'grooming', 'pet_service_type', '', 'primary', 'Y', '0', 'admin', NOW(), '', NULL, '洗护美容'),
-(111, 2, '寄养托管', 'boarding', 'pet_service_type', '', 'success', 'N', '0', 'admin', NOW(), '', NULL, '寄养托管'),
-(112, 3, '医疗体检', 'medical', 'pet_service_type', '', 'warning', 'N', '0', 'admin', NOW(), '', NULL, '医疗体检'),
-(113, 4, '训练陪伴', 'training', 'pet_service_type', '', 'info', 'N', '0', 'admin', NOW(), '', NULL, '训练陪伴'),
 (120, 1, '待审核', '0', 'pet_audit_status', '', 'warning', 'Y', '0', 'admin', NOW(), '', NULL, '待审核'),
 (121, 2, '通过', '1', 'pet_audit_status', '', 'success', 'N', '0', 'admin', NOW(), '', NULL, '通过'),
 (122, 3, '拒绝', '2', 'pet_audit_status', '', 'danger', 'N', '0', 'admin', NOW(), '', NULL, '拒绝');
@@ -362,8 +357,7 @@ INSERT INTO `sys_post` (`post_id`, `post_code`, `post_name`, `post_sort`, `statu
 INSERT INTO `sys_role` (`role_id`, `role_name`, `role_key`, `role_sort`, `data_scope`, `menu_check_strictly`, `dept_check_strictly`, `status`, `del_flag`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES
 (1, '超级管理员', 'admin', 1, '1', 1, 1, '0', '0', 'admin', NOW(), '', NULL, '超级管理员'),
 (2, '平台管理员', 'pet_admin', 2, '1', 1, 1, '0', '0', 'admin', NOW(), '', NULL, '宠物领养平台运营管理'),
-(3, '普通用户', 'pet_user', 3, '1', 1, 1, '0', '0', 'admin', NOW(), '', NULL, '宠物主人'),
-(4, '宠物博主', 'pet_blogger', 4, '1', 1, 1, '0', '0', 'admin', NOW(), '', NULL, '宠物博主');
+(3, '普通用户', 'pet_user', 3, '1', 1, 1, '0', '0', 'admin', NOW(), '', NULL, '宠物主人');
 
 INSERT INTO `sys_user` (`user_id`, `dept_id`, `user_name`, `nick_name`, `user_type`, `email`, `phonenumber`, `sex`, `avatar`, `password`, `status`, `del_flag`, `login_ip`, `login_date`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES
 (1, 101, 'admin', '管理员', '00', '', '', '2', '', '$2a$10$Devb1IJNsf0hw1EhWo7/9.ulSduf6PXdMtM6YOR3u6WK0hS4os30W', '0', '0', '', NULL, 'admin', NOW(), '', NULL, '本地管理员，密码 admin123');
@@ -472,38 +466,17 @@ INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`
 INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`, `component`, `query`, `is_frame`, `is_cache`, `menu_type`, `visible`, `status`, `perms`, `icon`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES
 (3000, '宠物领养平台', 0, 1, 'pet', NULL, '', 1, 0, 'M', '0', '0', '', 'peoples', 'admin', NOW(), '', NULL, '宠物业务目录'),
 (3001, '用户主页', 3000, 1, 'profile', 'pet/profile/index', '', 1, 0, 'C', '0', '0', 'manager:pet:profile:list', 'user', 'admin', NOW(), '', NULL, ''),
-(3013, '博主认证', 3000, 2, 'blogger', 'pet/blogger/index', '', 1, 0, 'C', '0', '0', 'manager:pet:profile:review', 'peoples', 'admin', NOW(), '', NULL, ''),
-(3002, '宠物档案', 3000, 3, 'pet', 'pet/pet/index', '', 1, 0, 'C', '0', '0', 'manager:pet:pet:list', 'guide', 'admin', NOW(), '', NULL, ''),
-(3014, '领养审核', 3000, 4, 'adoption', 'pet/adoption/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoption:list', 'guide', 'admin', NOW(), '', NULL, ''),
-(3015, '领养申请', 3000, 5, 'adoptionApplication', 'pet/adoptionApplication/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoptionApplication:list', 'form', 'admin', NOW(), '', NULL, ''),
-(3016, '领养回访', 3000, 6, 'adoptionFollowup', 'pet/adoptionFollowup/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoptionFollowup:list', 'date', 'admin', NOW(), '', NULL, ''),
-(3003, '帖子审核', 3000, 7, 'post', 'pet/post/index', '', 1, 0, 'C', '0', '0', 'manager:pet:post:list', 'documentation', 'admin', NOW(), '', NULL, ''),
-(3004, '话题管理', 3000, 8, 'topic', 'pet/topic/index', '', 1, 0, 'C', '0', '0', 'manager:pet:topic:list', 'tree', 'admin', NOW(), '', NULL, ''),
-(3005, '评论审核', 3000, 9, 'comment', 'pet/comment/index', '', 1, 0, 'C', '0', '0', 'manager:pet:comment:list', 'message', 'admin', NOW(), '', NULL, ''),
-(3006, '商家审核', 3000, 10, 'merchant', 'pet/merchant/index', '', 1, 0, 'C', '0', '0', 'manager:pet:merchant:list', 'peoples', 'admin', NOW(), '', NULL, ''),
-(3007, '服务管理', 3000, 11, 'service', 'pet/service/index', '', 1, 0, 'C', '0', '0', 'manager:pet:service:list', 'shopping', 'admin', NOW(), '', NULL, ''),
-(3008, '服务咨询', 3000, 12, 'serviceRequest', 'pet/serviceRequest/index', '', 1, 0, 'C', '0', '0', 'manager:pet:serviceRequest:list', 'form', 'admin', NOW(), '', NULL, ''),
-(3009, '服务评价', 3000, 13, 'review', 'pet/review/index', '', 1, 0, 'C', '0', '0', 'manager:pet:review:list', 'star', 'admin', NOW(), '', NULL, ''),
-(3010, '健康档案', 3000, 14, 'health', 'pet/health/index', '', 1, 0, 'C', '0', '0', 'manager:pet:health:list', 'clipboard', 'admin', NOW(), '', NULL, ''),
-(3011, '到期提醒', 3000, 15, 'reminder', 'pet/reminder/index', '', 1, 0, 'C', '0', '0', 'manager:pet:reminder:list', 'date', 'admin', NOW(), '', NULL, ''),
-(3012, '数据统计', 3000, 16, 'statistics', 'pet/statistics/index', '', 1, 0, 'C', '0', '0', 'manager:pet:statistics:view', 'chart', 'admin', NOW(), '', NULL, ''),
-(3101, '博主认证审核', 3013, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:profile:review', '#', 'admin', NOW(), '', NULL, ''),
+(3002, '宠物档案', 3000, 2, 'pet', 'pet/pet/index', '', 1, 0, 'C', '0', '0', 'manager:pet:pet:list', 'guide', 'admin', NOW(), '', NULL, ''),
+(3014, '领养审核', 3000, 3, 'adoption', 'pet/adoption/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoption:list', 'guide', 'admin', NOW(), '', NULL, ''),
+(3015, '领养申请', 3000, 4, 'adoptionApplication', 'pet/adoptionApplication/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoptionApplication:list', 'form', 'admin', NOW(), '', NULL, ''),
+(3016, '领养回访', 3000, 5, 'adoptionFollowup', 'pet/adoptionFollowup/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoptionFollowup:list', 'date', 'admin', NOW(), '', NULL, ''),
+(3012, '数据统计', 3000, 6, 'statistics', 'pet/statistics/index', '', 1, 0, 'C', '0', '0', 'manager:pet:statistics:view', 'chart', 'admin', NOW(), '', NULL, ''),
 (3112, '领养审核操作', 3014, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoption:review', '#', 'admin', NOW(), '', NULL, ''),
 (3113, '领养申请处理', 3015, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoptionApplication:list', '#', 'admin', NOW(), '', NULL, ''),
-(3114, '领养回访处理', 3016, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoptionFollowup:list', '#', 'admin', NOW(), '', NULL, ''),
-(3102, '话题新增', 3004, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:topic:add', '#', 'admin', NOW(), '', NULL, ''),
-(3103, '话题修改', 3004, 2, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:topic:edit', '#', 'admin', NOW(), '', NULL, ''),
-(3104, '话题删除', 3004, 3, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:topic:remove', '#', 'admin', NOW(), '', NULL, ''),
-(3105, '帖子审核操作', 3003, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:post:review', '#', 'admin', NOW(), '', NULL, ''),
-(3111, '帖子删除', 3003, 2, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:post:remove', '#', 'admin', NOW(), '', NULL, ''),
-(3106, '评论审核操作', 3005, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:comment:review', '#', 'admin', NOW(), '', NULL, ''),
-(3107, '商家审核操作', 3006, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:merchant:review', '#', 'admin', NOW(), '', NULL, ''),
-(3108, '服务新增', 3007, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:service:add', '#', 'admin', NOW(), '', NULL, ''),
-(3109, '服务修改', 3007, 2, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:service:edit', '#', 'admin', NOW(), '', NULL, ''),
-(3110, '服务删除', 3007, 3, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:service:remove', '#', 'admin', NOW(), '', NULL, '');
+(3114, '领养回访处理', 3016, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoptionFollowup:list', '#', 'admin', NOW(), '', NULL, '');
 
 INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES
-(2, 3000),(2, 3001),(2, 3013),(2, 3002),(2, 3014),(2, 3015),(2, 3016),(2, 3003),(2, 3004),(2, 3005),(2, 3006),(2, 3007),(2, 3008),(2, 3009),(2, 3010),(2, 3011),(2, 3012),(2, 3101),(2, 3112),(2, 3113),(2, 3114),(2, 3102),(2, 3103),(2, 3104),(2, 3105),(2, 3111),(2, 3106),(2, 3107),(2, 3108),(2, 3109),(2, 3110);
+(2, 3000),(2, 3001),(2, 3002),(2, 3014),(2, 3015),(2, 3016),(2, 3012),(2, 3112),(2, 3113),(2, 3114);
 
 DROP TABLE IF EXISTS `pet_user_profile`;
 CREATE TABLE `pet_user_profile` (
@@ -513,10 +486,6 @@ CREATE TABLE `pet_user_profile` (
   `avatar` varchar(255) DEFAULT '',
   `bio` varchar(500) DEFAULT '',
   `homepage_cover` varchar(255) DEFAULT '',
-  `blogger_status` tinyint DEFAULT 0 COMMENT '0未申请 1通过 2待审核 3拒绝',
-  `follower_count` int DEFAULT 0,
-  `following_count` int DEFAULT 0,
-  `post_count` int DEFAULT 0,
   `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL,
   PRIMARY KEY (`id`), UNIQUE KEY `uk_pet_user_profile_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='宠物用户主页';
@@ -543,22 +512,17 @@ DROP TABLE IF EXISTS `pet_adoption_pet`;
 CREATE TABLE `pet_adoption_pet` (
   `id` bigint NOT NULL AUTO_INCREMENT,
   `publisher_user_id` bigint NOT NULL COMMENT '发布人',
-  `publisher_type` varchar(32) DEFAULT 'personal' COMMENT 'personal/merchant/platform',
-  `merchant_id` bigint DEFAULT NULL COMMENT '机构发布时关联商家',
   `name` varchar(64) NOT NULL,
   `species` varchar(32) DEFAULT '',
   `breed` varchar(64) DEFAULT '',
   `gender` varchar(16) DEFAULT '',
   `age_months` int DEFAULT NULL,
   `city` varchar(64) DEFAULT '',
-  `district` varchar(64) DEFAULT '',
   `cover_url` varchar(255) DEFAULT '',
   `image_urls` text,
   `health_status` varchar(255) DEFAULT '',
-  `vaccine_status` varchar(255) DEFAULT '',
   `neutered` tinyint DEFAULT 0,
   `personality` varchar(500) DEFAULT '',
-  `source_desc` varchar(500) DEFAULT '',
   `adoption_requirements` varchar(1000) DEFAULT '',
   `status` tinyint DEFAULT 1 COMMENT '0草稿 1待审核 2已发布 3已预约 4已领养 5已下架 6拒绝',
   `audit_reason` varchar(500) DEFAULT '',
@@ -632,117 +596,11 @@ CREATE TABLE `pet_adoption_followup` (
   KEY `idx_pet_adoption_followup_pet` (`adoption_pet_id`, `status`, `plan_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='领养回访';
 
-DROP TABLE IF EXISTS `pet_topic`;
-CREATE TABLE `pet_topic` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `name` varchar(64) NOT NULL,
-  `description` varchar(500) DEFAULT '',
-  `cover_url` varchar(255) DEFAULT '',
-  `post_count` int DEFAULT 0,
-  `status` tinyint DEFAULT 0,
-  `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`id`), UNIQUE KEY `uk_pet_topic_name` (`name`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='话题';
-
-DROP TABLE IF EXISTS `pet_post`;
-CREATE TABLE `pet_post` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `author_id` bigint NOT NULL,
-  `pet_id` bigint DEFAULT NULL,
-  `title` varchar(160) DEFAULT '',
-  `content` text,
-  `post_type` varchar(20) DEFAULT 'image',
-  `cover_url` varchar(255) DEFAULT '',
-  `audit_status` tinyint DEFAULT 0,
-  `visibility` tinyint DEFAULT 0,
-  `status` tinyint DEFAULT 0,
-  `like_count` int DEFAULT 0,
-  `comment_count` int DEFAULT 0,
-  `favorite_count` int DEFAULT 0,
-  `view_count` int DEFAULT 0,
-  `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`id`), KEY `idx_pet_post_author` (`author_id`), KEY `idx_pet_post_audit` (`audit_status`, `status`, `create_time`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='帖子';
-
-DROP TABLE IF EXISTS `pet_post_media`;
-CREATE TABLE `pet_post_media` (`id` bigint NOT NULL AUTO_INCREMENT, `post_id` bigint NOT NULL, `media_type` varchar(20) DEFAULT 'image', `url` varchar(255) NOT NULL, `sort_order` int DEFAULT 0, PRIMARY KEY (`id`), KEY `idx_pet_post_media_post` (`post_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='帖子媒体';
-DROP TABLE IF EXISTS `pet_post_topic`;
-CREATE TABLE `pet_post_topic` (`id` bigint NOT NULL AUTO_INCREMENT, `post_id` bigint NOT NULL, `topic_id` bigint NOT NULL, PRIMARY KEY (`id`), UNIQUE KEY `uk_pet_post_topic` (`post_id`, `topic_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='帖子话题关系';
-
-DROP TABLE IF EXISTS `pet_comment`;
-CREATE TABLE `pet_comment` (
-  `id` bigint NOT NULL AUTO_INCREMENT, `post_id` bigint NOT NULL, `parent_id` bigint DEFAULT 0, `user_id` bigint NOT NULL, `content` varchar(1000) NOT NULL,
-  `audit_status` tinyint DEFAULT 0, `status` tinyint DEFAULT 0, `like_count` int DEFAULT 0,
-  `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`id`), KEY `idx_pet_comment_post` (`post_id`, `audit_status`, `status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='评论';
-
-DROP TABLE IF EXISTS `pet_interaction`;
-CREATE TABLE `pet_interaction` (`id` bigint NOT NULL AUTO_INCREMENT, `user_id` bigint NOT NULL, `target_type` varchar(32) NOT NULL, `target_id` bigint NOT NULL, `interaction_type` varchar(32) NOT NULL, `create_time` datetime DEFAULT NULL, PRIMARY KEY (`id`), UNIQUE KEY `uk_pet_interaction` (`user_id`, `target_type`, `target_id`, `interaction_type`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='互动行为';
-
-DROP TABLE IF EXISTS `pet_merchant`;
-CREATE TABLE `pet_merchant` (
-  `id` bigint NOT NULL AUTO_INCREMENT, `user_id` bigint DEFAULT NULL, `name` varchar(128) NOT NULL, `contact_name` varchar(64) DEFAULT '', `phone` varchar(32) DEFAULT '',
-  `city` varchar(64) DEFAULT '', `district` varchar(64) DEFAULT '', `address` varchar(255) DEFAULT '', `longitude` decimal(10,6) DEFAULT NULL, `latitude` decimal(10,6) DEFAULT NULL,
-  `qualification_status` tinyint DEFAULT 0, `status` tinyint DEFAULT 1, `description` varchar(1000) DEFAULT '', `logo_url` varchar(255) DEFAULT '', `score` decimal(4,2) DEFAULT 0, `review_count` int DEFAULT 0,
-  `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`id`), UNIQUE KEY `uk_pet_merchant_user` (`user_id`), KEY `idx_pet_merchant_geo` (`latitude`, `longitude`), KEY `idx_pet_merchant_status` (`qualification_status`, `status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='宠物商家';
-
-DROP TABLE IF EXISTS `pet_merchant_qualification`;
-CREATE TABLE `pet_merchant_qualification` (`id` bigint NOT NULL AUTO_INCREMENT, `merchant_id` bigint NOT NULL, `material_type` varchar(64) DEFAULT '', `material_url` varchar(255) DEFAULT '', `audit_status` tinyint DEFAULT 0, `audit_remark` varchar(500) DEFAULT '', `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL, PRIMARY KEY (`id`), KEY `idx_pet_qualification_merchant` (`merchant_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商家资质材料';
-
-DROP TABLE IF EXISTS `pet_service_item`;
-CREATE TABLE `pet_service_item` (
-  `id` bigint NOT NULL AUTO_INCREMENT, `merchant_id` bigint NOT NULL, `service_name` varchar(128) NOT NULL, `service_type` varchar(64) DEFAULT '', `description` varchar(1000) DEFAULT '',
-  `price_min` decimal(10,2) DEFAULT NULL, `price_max` decimal(10,2) DEFAULT NULL, `cover_url` varchar(255) DEFAULT '', `status` tinyint DEFAULT 0, `review_score` decimal(4,2) DEFAULT 0, `review_count` int DEFAULT 0,
-  `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`id`), KEY `idx_pet_service_merchant` (`merchant_id`), KEY `idx_pet_service_type` (`service_type`, `status`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='服务项目';
-
-DROP TABLE IF EXISTS `pet_service_request`;
-CREATE TABLE `pet_service_request` (`id` bigint NOT NULL AUTO_INCREMENT, `user_id` bigint NOT NULL, `service_id` bigint NOT NULL, `merchant_id` bigint NOT NULL, `pet_id` bigint DEFAULT NULL, `contact_phone` varchar(32) DEFAULT '', `service_time` datetime DEFAULT NULL, `status` tinyint DEFAULT 0 COMMENT '0待处理 1已接受 2已完成 3已取消', `message` varchar(500) DEFAULT '', `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL, PRIMARY KEY (`id`), KEY `idx_pet_service_request_user` (`user_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='服务咨询预约';
-
-DROP TABLE IF EXISTS `pet_service_message`;
-CREATE TABLE `pet_service_message` (`id` bigint NOT NULL AUTO_INCREMENT, `request_id` bigint NOT NULL, `sender_user_id` bigint NOT NULL, `sender_role` varchar(32) NOT NULL, `content` varchar(1000) NOT NULL, `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL, PRIMARY KEY (`id`), KEY `idx_pet_service_message_request` (`request_id`, `create_time`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='服务订单对话';
-
-DROP TABLE IF EXISTS `pet_service_review`;
-CREATE TABLE `pet_service_review` (`id` bigint NOT NULL AUTO_INCREMENT, `user_id` bigint NOT NULL, `service_id` bigint NOT NULL, `merchant_id` bigint NOT NULL, `request_id` bigint DEFAULT NULL, `rating` tinyint NOT NULL, `content` varchar(1000) DEFAULT '', `image_urls` text, `status` tinyint DEFAULT 1, `hide_status` tinyint DEFAULT 0, `hide_reason` varchar(500) DEFAULT '', `hide_audit_reason` varchar(500) DEFAULT '', `top_flag` tinyint DEFAULT 0, `top_time` datetime DEFAULT NULL, `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL, PRIMARY KEY (`id`), KEY `idx_pet_review_service` (`service_id`), KEY `idx_pet_review_merchant` (`merchant_id`), KEY `idx_pet_review_request` (`request_id`), KEY `idx_pet_review_hide` (`hide_status`), KEY `idx_pet_review_top` (`service_id`, `status`, `top_flag`, `top_time`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='服务评价';
-
-DROP TABLE IF EXISTS `pet_health_record`;
-CREATE TABLE `pet_health_record` (`id` bigint NOT NULL AUTO_INCREMENT, `user_id` bigint NOT NULL, `pet_id` bigint DEFAULT NULL, `record_type` varchar(64) DEFAULT '', `record_date` date DEFAULT NULL, `next_due_date` date DEFAULT NULL, `title` varchar(160) NOT NULL, `description` varchar(1000) DEFAULT '', `attachment_urls` text, `boarding_relation_id` bigint DEFAULT NULL, `source_record_id` bigint DEFAULT NULL, `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL, PRIMARY KEY (`id`), KEY `idx_pet_health_user_pet` (`user_id`, `pet_id`), KEY `idx_pet_health_boarding` (`boarding_relation_id`, `source_record_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='健康档案';
-
-DROP TABLE IF EXISTS `pet_reminder`;
-CREATE TABLE `pet_reminder` (`id` bigint NOT NULL AUTO_INCREMENT, `user_id` bigint NOT NULL, `pet_id` bigint DEFAULT NULL, `reminder_type` varchar(64) DEFAULT '', `title` varchar(160) NOT NULL, `due_time` datetime NOT NULL, `status` tinyint DEFAULT 0, `repeat_rule` varchar(128) DEFAULT '', `notice_sent` tinyint DEFAULT 0, `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL, PRIMARY KEY (`id`), KEY `idx_pet_reminder_due` (`user_id`, `status`, `due_time`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='到期提醒';
-
 DROP TABLE IF EXISTS `pet_notification`;
 CREATE TABLE `pet_notification` (`id` bigint NOT NULL AUTO_INCREMENT, `receiver_user_id` bigint NOT NULL, `actor_user_id` bigint DEFAULT NULL, `notice_type` varchar(64) NOT NULL, `target_type` varchar(64) DEFAULT '', `target_id` bigint DEFAULT NULL, `title` varchar(160) NOT NULL, `content` varchar(1000) DEFAULT '', `action_url` varchar(255) DEFAULT '', `status` tinyint DEFAULT 0, `read_time` datetime DEFAULT NULL, `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL, PRIMARY KEY (`id`), KEY `idx_pet_notification_user_status` (`receiver_user_id`, `status`, `create_time`), KEY `idx_pet_notification_target` (`target_type`, `target_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='宠物领养平台通知';
 
 DROP TABLE IF EXISTS `pet_boarding_relation`;
-CREATE TABLE `pet_boarding_relation` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `merchant_id` bigint NOT NULL,
-  `merchant_user_id` bigint NOT NULL,
-  `owner_user_id` bigint NOT NULL,
-  `owner_pet_id` bigint NOT NULL,
-  `merchant_pet_id` bigint DEFAULT NULL,
-  `pet_name` varchar(64) NOT NULL,
-  `request_note` varchar(500) DEFAULT '',
-  `status` tinyint DEFAULT 0 COMMENT '0待确认 1寄养中 2已拒绝 3客户取消 4商家取消',
-  `request_time` datetime DEFAULT NULL,
-  `confirm_time` datetime DEFAULT NULL,
-  `cancel_time` datetime DEFAULT NULL,
-  `cancel_by` bigint DEFAULT NULL,
-  `create_by` varchar(64) DEFAULT '',
-  `create_time` datetime DEFAULT NULL,
-  `update_by` varchar(64) DEFAULT '',
-  `update_time` datetime DEFAULT NULL,
-  `remark` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `idx_pet_boarding_owner` (`owner_user_id`, `status`, `create_time`),
-  KEY `idx_pet_boarding_merchant` (`merchant_id`, `status`, `create_time`),
-  KEY `idx_pet_boarding_pet` (`owner_pet_id`, `merchant_pet_id`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='临时寄养档案授权关系';
+DROP TABLE IF EXISTS `pet_boarding_user_candidate`;
 
 DROP TABLE IF EXISTS `pet_audit_record`;
 CREATE TABLE `pet_audit_record` (`id` bigint NOT NULL AUTO_INCREMENT, `auditor_id` bigint NOT NULL, `target_type` varchar(32) NOT NULL, `target_id` bigint NOT NULL, `audit_status` tinyint NOT NULL, `audit_reason` varchar(500) DEFAULT '', `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL, PRIMARY KEY (`id`), KEY `idx_pet_audit_target` (`target_type`, `target_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='审核记录';
@@ -855,5 +713,39 @@ ALTER TABLE `sys_config`
 ALTER TABLE `sys_config`
   MODIFY `config_id` int(5) NOT NULL AUTO_INCREMENT COMMENT '参数主键', AUTO_INCREMENT=102;
 
-
 SET FOREIGN_KEY_CHECKS = 1;
+
+-- =========================================
+-- 课程版收敛：最终保留“领养闭环”最小闭环
+-- =========================================
+
+-- 下线菜单与按钮
+DELETE FROM `sys_role_menu` WHERE `menu_id` IN
+  (3003,3004,3005,3006,3007,3008,3009,3010,3011,3013,
+   3101,3102,3103,3104,3105,3106,3107,3108,3109,3110,3111);
+
+DELETE FROM `sys_menu` WHERE `menu_id` IN
+  (3003,3004,3005,3006,3007,3008,3009,3010,3011,3013,
+   3101,3102,3103,3104,3105,3106,3107,3108,3109,3110,3111);
+
+-- 下线服务类型字典
+DELETE FROM `sys_dict_data` WHERE `dict_type` = 'pet_service_type';
+DELETE FROM `sys_dict_type` WHERE `dict_type` = 'pet_service_type';
+
+-- 物理删除非核心业务表
+DROP TABLE IF EXISTS `pet_topic`;
+DROP TABLE IF EXISTS `pet_post`;
+DROP TABLE IF EXISTS `pet_post_media`;
+DROP TABLE IF EXISTS `pet_post_topic`;
+DROP TABLE IF EXISTS `pet_comment`;
+DROP TABLE IF EXISTS `pet_interaction`;
+DROP TABLE IF EXISTS `pet_merchant`;
+DROP TABLE IF EXISTS `pet_merchant_qualification`;
+DROP TABLE IF EXISTS `pet_service_item`;
+DROP TABLE IF EXISTS `pet_service_request`;
+DROP TABLE IF EXISTS `pet_service_message`;
+DROP TABLE IF EXISTS `pet_service_review`;
+DROP TABLE IF EXISTS `pet_boarding_relation`;
+DROP TABLE IF EXISTS `pet_boarding_user_candidate`;
+DROP TABLE IF EXISTS `pet_health_record`;
+DROP TABLE IF EXISTS `pet_reminder`;

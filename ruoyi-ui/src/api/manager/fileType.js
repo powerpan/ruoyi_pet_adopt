@@ -1,11 +1,5 @@
-import request from '@/utils/request'
-
-export function listTreeFileType(query) {
-  return request({
-    url: '/manager/pet/topics/list',
-    method: 'get',
-    params: query
-  })
+export function listTreeFileType() {
+  return Promise.resolve({ code: 200, data: [] })
 }
 
 export function countLeafFileType() {

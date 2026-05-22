@@ -31,14 +31,4 @@ public class PetProfile extends PetBaseDomain {
 
     @TableField(exist = false)
     private String ownerName;
-    @TableField(exist = false)
-    private Boolean boardingFlag;
-    @TableField(exist = false)
-    private String boardingRole;
-    @TableField(exist = false)
-    private Long boardingRelationId;
-    @TableField(exist = false)
-    private String boardingMerchantName;
-    @TableField(exist = false)
-    private String boardingOwnerName;
 }

@@ -44,7 +44,7 @@
           </div>
           <p>{{ [item.species, item.breed, ageText(item.ageMonths)].filter(Boolean).join(' · ') || '基础信息待完善' }}</p>
           <div class="meta">
-            <span><i class="el-icon-location-outline"></i>{{ [item.city, item.district].filter(Boolean).join(' ') || '未填写地区' }}</span>
+            <span><i class="el-icon-location-outline"></i>{{ item.city || '未填写城市' }}</span>
             <span><i class="el-icon-user"></i>{{ item.publisherName || '发布方' }}</span>
           </div>
           <div class="desc">{{ item.adoptionRequirements || item.personality || '暂无领养要求说明' }}</div>

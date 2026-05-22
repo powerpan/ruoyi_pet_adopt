@@ -11,19 +11,12 @@
       <div class="profile-copy">
         <div class="title-row">
           <h1>{{ profile.nickname || '我的主页' }}</h1>
-          <el-tag size="small" :type="bloggerTagType">{{ bloggerLabel }}</el-tag>
         </div>
-        <p>{{ profile.bio || '记录养宠日常、内容交流和本地服务体验。' }}</p>
-        <div class="stats">
-          <span><strong>{{ profile.postCount || 0 }}</strong>动态</span>
-          <span><strong>{{ profile.followerCount || 0 }}</strong>粉丝</span>
-          <span><strong>{{ profile.followingCount || 0 }}</strong>关注</span>
-        </div>
+        <p>{{ profile.bio || '记录宠物领养经历，专注于“领养—沟通—确认—回访”闭环。' }}</p>
       </div>
       <div class="hero-actions">
         <el-button type="primary" :loading="saving" @click="saveProfile">保存主页</el-button>
-        <el-button icon="el-icon-star-off" @click="$router.push('/favorites')">我的收藏</el-button>
-        <el-button :disabled="profile.bloggerStatus === 1 || profile.bloggerStatus === 2" @click="apply">申请宠物博主</el-button>
+        <el-button icon="el-icon-s-management" @click="$router.push('/adoption-manage')">我的领养</el-button>
       </div>
     </section>
 
@@ -46,7 +39,7 @@
             <pet-upload v-model="profile.homepageCover" :limit="1" list-type="picture-card" :file-type="['jpg','jpeg','png','gif']" :file-size="8" />
           </el-form-item>
           <el-form-item label="简介">
-            <el-input v-model="profile.bio" type="textarea" :rows="5" maxlength="180" show-word-limit placeholder="介绍你的养宠经验、内容方向或服务偏好" />
+            <el-input v-model="profile.bio" type="textarea" :rows="5" maxlength="180" show-word-limit placeholder="描述你的领养偏好与家庭环境" />
           </el-form-item>
         </el-form>
       </el-card>
@@ -55,11 +48,7 @@
 </template>
 
 <script>
-import {
-  applyBlogger,
-  getProfile,
-  updateProfile
-} from '@/api/pet'
+import { getProfile, updateProfile } from '@/api/pet'
 import { resolveCanvasAssetUrl, resolveCanvasBackgroundImage } from '@/utils/canvasAssetUrl'
 
 export default {
@@ -76,12 +65,6 @@ export default {
     avatarText() {
       return (this.profile.nickname || '我').slice(0, 1)
     },
-    bloggerLabel() {
-      return ({ 0: '普通用户', 1: '宠物博主', 2: '审核中', 3: '未通过' })[this.profile.bloggerStatus] || '普通用户'
-    },
-    bloggerTagType() {
-      return ({ 1: 'success', 2: 'warning', 3: 'danger' })[this.profile.bloggerStatus] || 'info'
-    },
     coverStyle() {
       if (!this.profile.homepageCover) {
         return {}
@@ -94,7 +77,7 @@ export default {
   },
   methods: {
     emptyProfile() {
-      return { nickname: '', avatar: '', bio: '', homepageCover: '', bloggerStatus: 0 }
+      return { nickname: '', avatar: '', bio: '', homepageCover: '' }
     },
     loadProfile() {
       this.loading.profile = true
@@ -121,12 +104,6 @@ export default {
         this.loadProfile()
       }).finally(() => {
         this.saving = false
-      })
-    },
-    apply() {
-      applyBlogger().then(() => {
-        this.$message.success('博主认证申请已提交')
-        this.loadProfile()
       })
     }
   }
@@ -197,16 +174,6 @@ export default {
   margin: 10px 0 14px;
   color: var(--pet-text-muted);
   line-height: 1.7;
-}
-.stats {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-  color: #6b7280;
-}
-.stats strong {
-  margin-right: 4px;
-  color: #111827;
 }
 .hero-actions {
   flex-wrap: wrap;

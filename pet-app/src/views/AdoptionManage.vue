@@ -41,12 +41,9 @@
             </el-form-item>
             <el-form-item label="月龄"><el-input-number v-model="form.ageMonths" :min="0" :max="360" class="full" /></el-form-item>
             <el-form-item label="城市"><el-input v-model="form.city" maxlength="64" /></el-form-item>
-            <el-form-item label="区县"><el-input v-model="form.district" maxlength="64" /></el-form-item>
             <el-form-item label="健康"><el-input v-model="form.healthStatus" maxlength="255" /></el-form-item>
-            <el-form-item label="疫苗"><el-input v-model="form.vaccineStatus" maxlength="255" /></el-form-item>
             <el-form-item label="绝育"><el-switch v-model="form.neutered" :active-value="1" :inactive-value="0" /></el-form-item>
             <el-form-item label="性格"><el-input v-model="form.personality" type="textarea" :rows="3" maxlength="500" show-word-limit /></el-form-item>
-            <el-form-item label="来源"><el-input v-model="form.sourceDesc" type="textarea" :rows="3" maxlength="500" show-word-limit /></el-form-item>
             <el-form-item label="要求"><el-input v-model="form.adoptionRequirements" type="textarea" :rows="4" maxlength="1000" show-word-limit /></el-form-item>
             <el-form-item>
               <el-button type="primary" :loading="savingPet" @click="savePet">{{ form.id ? '保存并重新提交审核' : '提交审核' }}</el-button>
@@ -330,9 +327,9 @@ export default {
   methods: {
     emptyPet() {
       return {
-        name: '', species: '', breed: '', gender: '', ageMonths: undefined, city: '', district: '',
-        coverUrl: '', imageUrls: '', healthStatus: '', vaccineStatus: '', neutered: 0,
-        personality: '', sourceDesc: '', adoptionRequirements: '', publisherType: 'personal'
+        name: '', species: '', breed: '', gender: '', ageMonths: undefined, city: '',
+        coverUrl: '', imageUrls: '', healthStatus: '', neutered: 0,
+        personality: '', adoptionRequirements: ''
       }
     },
     emptyApplicationForm() {

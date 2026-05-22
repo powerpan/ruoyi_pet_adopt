@@ -11,12 +11,11 @@ import com.ruoyi.pet.domain.PetAdoptionPet;
 public interface PetAdoptionPetMapper extends BaseMapper<PetAdoptionPet> {
     @Select({
         "<script>",
-        "select p.*, pu.nick_name as publisherName, au.nick_name as adoptedUserName, m.name as merchantName,",
+        "select p.*, pu.nick_name as publisherName, au.nick_name as adoptedUserName,",
         "(select count(1) from pet_adoption_application a where a.adoption_pet_id = p.id) as applicationCount",
         "from pet_adoption_pet p",
         "left join sys_user pu on p.publisher_user_id = pu.user_id",
         "left join sys_user au on p.adopted_user_id = au.user_id",
-        "left join pet_merchant m on p.merchant_id = m.id",
         "where p.status in (2, 3, 4)",
         "<if test='status != null'>and p.status = #{status}</if>",
         "<if test='species != null and species != \"\"'>and p.species = #{species}</if>",
@@ -28,7 +27,6 @@ public interface PetAdoptionPetMapper extends BaseMapper<PetAdoptionPet> {
     @Results({
         @Result(property = "publisherName", column = "publisherName"),
         @Result(property = "adoptedUserName", column = "adoptedUserName"),
-        @Result(property = "merchantName", column = "merchantName"),
         @Result(property = "applicationCount", column = "applicationCount")
     })
     List<PetAdoptionPet> selectPublicAdoptions(@Param("keyword") String keyword,
@@ -38,12 +36,11 @@ public interface PetAdoptionPetMapper extends BaseMapper<PetAdoptionPet> {
 
     @Select({
         "<script>",
-        "select p.*, pu.nick_name as publisherName, au.nick_name as adoptedUserName, m.name as merchantName,",
+        "select p.*, pu.nick_name as publisherName, au.nick_name as adoptedUserName,",
         "(select count(1) from pet_adoption_application a where a.adoption_pet_id = p.id) as applicationCount",
         "from pet_adoption_pet p",
         "left join sys_user pu on p.publisher_user_id = pu.user_id",
         "left join sys_user au on p.adopted_user_id = au.user_id",
-        "left join pet_merchant m on p.merchant_id = m.id",
         "where p.publisher_user_id = #{publisherUserId}",
         "<if test='status != null'>and p.status = #{status}</if>",
         "<if test='keyword != null and keyword != \"\"'>and (p.name like concat('%', #{keyword}, '%') or p.breed like concat('%', #{keyword}, '%'))</if>",
@@ -53,7 +50,6 @@ public interface PetAdoptionPetMapper extends BaseMapper<PetAdoptionPet> {
     @Results({
         @Result(property = "publisherName", column = "publisherName"),
         @Result(property = "adoptedUserName", column = "adoptedUserName"),
-        @Result(property = "merchantName", column = "merchantName"),
         @Result(property = "applicationCount", column = "applicationCount")
     })
     List<PetAdoptionPet> selectUserPublished(@Param("publisherUserId") Long publisherUserId,
@@ -62,12 +58,11 @@ public interface PetAdoptionPetMapper extends BaseMapper<PetAdoptionPet> {
 
     @Select({
         "<script>",
-        "select p.*, pu.nick_name as publisherName, au.nick_name as adoptedUserName, m.name as merchantName,",
+        "select p.*, pu.nick_name as publisherName, au.nick_name as adoptedUserName,",
         "(select count(1) from pet_adoption_application a where a.adoption_pet_id = p.id) as applicationCount",
         "from pet_adoption_pet p",
         "left join sys_user pu on p.publisher_user_id = pu.user_id",
         "left join sys_user au on p.adopted_user_id = au.user_id",
-        "left join pet_merchant m on p.merchant_id = m.id",
         "where 1 = 1",
         "<if test='status != null'>and p.status = #{status}</if>",
         "<if test='status == null and statusScope != null and statusScope == \"history\"'>and p.status in (2, 3, 4, 5, 6)</if>",
@@ -78,7 +73,6 @@ public interface PetAdoptionPetMapper extends BaseMapper<PetAdoptionPet> {
     @Results({
         @Result(property = "publisherName", column = "publisherName"),
         @Result(property = "adoptedUserName", column = "adoptedUserName"),
-        @Result(property = "merchantName", column = "merchantName"),
         @Result(property = "applicationCount", column = "applicationCount")
     })
     List<PetAdoptionPet> selectManagerAdoptions(@Param("status") Integer status,

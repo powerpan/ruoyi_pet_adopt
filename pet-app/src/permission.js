@@ -8,7 +8,7 @@ import { isRelogin } from '@/utils/request'
 
 NProgress.configure({ showSpinner: false })
 
-const whiteList = ['/login', '/register', '/information', '/home', '/contact', '/', '/service', '/services', '/topics']
+const whiteList = ['/', '/login', '/register']
 
 function requiresAuth(to) {
   return to.matched.some(record => record.meta && record.meta.auth)

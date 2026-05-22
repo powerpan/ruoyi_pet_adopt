@@ -3,7 +3,7 @@
     <div class="page-head pet-page-title">
       <div>
         <h1>通知中心</h1>
-        <p>预约、订单对话、审核结果、服务评价和健康提醒都会沉淀在这里。</p>
+        <p>领养审核、申请状态、沟通与回访都会沉淀在这里。</p>
       </div>
       <div class="head-actions">
         <el-select v-model="query.status" clearable size="small" placeholder="全部状态" @change="load">
@@ -138,21 +138,6 @@ export default {
     },
     noticeTypeLabel(type) {
       return ({
-        service_request: '预约咨询',
-        service_request_status: '订单进度',
-        service_message: '订单对话',
-        service_review: '服务评价',
-        review_hide_audit: '评价屏蔽',
-        boarding_request: '寄养授权',
-        boarding_approved: '寄养授权',
-        boarding_rejected: '寄养授权',
-        boarding_cancelled: '寄养变更',
-        merchant_audit: '商家审核',
-        blogger_audit: '博主认证',
-        post_audit: '动态审核',
-        comment_audit: '评论审核',
-        post_comment: '内容互动',
-        reminder_due: '健康提醒',
         adoption_audit: '领养审核',
         adoption_status: '领养状态',
         adoption_application: '领养申请',
@@ -165,21 +150,6 @@ export default {
     },
     noticeIcon(type) {
       return ({
-        service_request: 'el-icon-tickets',
-        service_request_status: 'el-icon-finished',
-        service_message: 'el-icon-chat-dot-round',
-        service_review: 'el-icon-star-off',
-        review_hide_audit: 'el-icon-view',
-        boarding_request: 'el-icon-first-aid-kit',
-        boarding_approved: 'el-icon-circle-check',
-        boarding_rejected: 'el-icon-circle-close',
-        boarding_cancelled: 'el-icon-refresh-left',
-        merchant_audit: 'el-icon-office-building',
-        blogger_audit: 'el-icon-user',
-        post_audit: 'el-icon-document-checked',
-        comment_audit: 'el-icon-chat-line-round',
-        post_comment: 'el-icon-chat-dot-square',
-        reminder_due: 'el-icon-alarm-clock',
         adoption_audit: 'el-icon-guide',
         adoption_status: 'el-icon-refresh',
         adoption_application: 'el-icon-document-add',

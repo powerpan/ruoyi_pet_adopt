@@ -28,18 +28,17 @@ export default {
       cards: [
         { key: 'profiles', label: '用户主页', path: '/pet/profile' },
         { key: 'pets', label: '宠物档案', path: '/pet/pet' },
-        { key: 'posts', label: '帖子总数', path: '/pet/post' },
-        { key: 'pendingPosts', label: '待审帖子', path: '/pet/post' },
-        { key: 'merchants', label: '商家总数', path: '/pet/merchant' },
-        { key: 'pendingMerchants', label: '待审商家', path: '/pet/merchant' },
-        { key: 'services', label: '服务项目', path: '/pet/service' },
-        { key: 'reminders', label: '到期提醒', path: '/pet/reminder' }
+        { key: 'adoptions', label: '领养发布', path: '/pet/adoption' },
+        { key: 'pendingAdoptions', label: '待审领养', path: '/pet/adoption' },
+        { key: 'pendingApplications', label: '待处理申请', path: '/pet/adoptionApplication' },
+        { key: 'pendingAdoptionFollowups', label: '待处理回访', path: '/pet/adoptionFollowup' }
       ],
       quick: [
-        { label: '帖子审核', path: '/pet/post' },
-        { label: '商家审核', path: '/pet/merchant' },
-        { label: '话题管理', path: '/pet/topic' },
-        { label: '服务管理', path: '/pet/service' },
+        { label: '用户主页', path: '/pet/profile' },
+        { label: '宠物档案', path: '/pet/pet' },
+        { label: '领养审核', path: '/pet/adoption' },
+        { label: '领养申请', path: '/pet/adoptionApplication' },
+        { label: '领养回访', path: '/pet/adoptionFollowup' },
         { label: '数据统计', path: '/pet/statistics' }
       ]
     }

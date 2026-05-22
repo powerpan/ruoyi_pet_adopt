@@ -16,22 +16,17 @@ public class PetAdoptionPet extends PetBaseDomain {
     @TableId(type = IdType.AUTO)
     private Long id;
     private Long publisherUserId;
-    private String publisherType;
-    private Long merchantId;
     private String name;
     private String species;
     private String breed;
     private String gender;
     private Integer ageMonths;
     private String city;
-    private String district;
     private String coverUrl;
     private String imageUrls;
     private String healthStatus;
-    private String vaccineStatus;
     private Integer neutered;
     private String personality;
-    private String sourceDesc;
     private String adoptionRequirements;
     private Integer status;
     private String auditReason;
@@ -41,8 +36,6 @@ public class PetAdoptionPet extends PetBaseDomain {
 
     @TableField(exist = false)
     private String publisherName;
-    @TableField(exist = false)
-    private String merchantName;
     @TableField(exist = false)
     private String adoptedUserName;
     @TableField(exist = false)

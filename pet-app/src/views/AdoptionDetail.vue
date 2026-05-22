@@ -26,34 +26,17 @@
           <span>{{ pet.breed || '未填写品种' }}</span>
           <span>{{ pet.gender || '未填写性别' }}</span>
           <span>{{ ageText(pet.ageMonths) || '年龄未知' }}</span>
-          <span>{{ [pet.city, pet.district].filter(Boolean).join(' ') || '地区未填写' }}</span>
+          <span>{{ pet.city || '地区未填写' }}</span>
         </div>
         <el-descriptions :column="1" border size="small" class="desc-table">
           <el-descriptions-item label="健康情况">{{ pet.healthStatus || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="疫苗情况">{{ pet.vaccineStatus || '-' }}</el-descriptions-item>
           <el-descriptions-item label="绝育情况">{{ pet.neutered ? '已绝育' : '未绝育或未填写' }}</el-descriptions-item>
           <el-descriptions-item label="性格特点">{{ pet.personality || '-' }}</el-descriptions-item>
-          <el-descriptions-item label="来源说明">{{ pet.sourceDesc || '-' }}</el-descriptions-item>
           <el-descriptions-item label="领养要求">{{ pet.adoptionRequirements || '-' }}</el-descriptions-item>
         </el-descriptions>
         <div class="actions">
           <el-button type="primary" icon="el-icon-document-checked" :disabled="pet.status !== 2" @click="openApply">申请领养</el-button>
-          <el-button icon="el-icon-location-outline" @click="$router.push('/services')">查看附近服务</el-button>
         </div>
-      </div>
-    </section>
-
-    <section class="service-section" v-if="services.length">
-      <div class="section-head">
-        <h2>领养后推荐服务</h2>
-        <span>体检、疫苗、绝育、训练和寄养可在领养后继续衔接</span>
-      </div>
-      <div class="service-list">
-        <article v-for="item in services" :key="item.id" @click="$router.push('/services')">
-          <strong>{{ item.serviceName }}</strong>
-          <span>{{ item.merchantName || '本地商家' }}</span>
-          <small>{{ item.serviceType || '综合服务' }}</small>
-        </article>
       </div>
     </section>
 
@@ -76,7 +59,7 @@
 </template>
 
 <script>
-import { applyAdoption, getAdoption, listServices } from '@/api/pet'
+import { applyAdoption, getAdoption } from '@/api/pet'
 import { getToken } from '@/utils/auth'
 import { resolveCanvasAssetUrl, resolveCanvasBackgroundImage } from '@/utils/canvasAssetUrl'
 
@@ -88,7 +71,6 @@ export default {
       submitting: false,
       applyDialog: false,
       pet: {},
-      services: [],
       form: this.emptyForm()
     }
   },
@@ -99,7 +81,6 @@ export default {
   },
   created() {
     this.load()
-    this.loadServices()
   },
   methods: {
     emptyForm() {
@@ -111,13 +92,6 @@ export default {
         this.pet = res.data || {}
       }).finally(() => {
         this.loading = false
-      })
-    },
-    loadServices() {
-      listServices({ pageNum: 1, pageSize: 4, keyword: '体检' }).then(res => {
-        this.services = res.rows || []
-      }).catch(() => {
-        this.services = []
       })
     },
     openApply() {
@@ -183,8 +157,7 @@ export default {
   gap: 22px;
 }
 .gallery,
-.info,
-.service-section {
+.info {
   border: 1px solid var(--pet-border);
   border-radius: 8px;
   background: #fff;
@@ -253,38 +226,6 @@ export default {
   margin-top: 18px;
   flex-wrap: wrap;
 }
-.service-section {
-  margin-top: 18px;
-  padding: 18px;
-}
-.section-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  align-items: center;
-  margin-bottom: 12px;
-}
-.section-head h2 {
-  margin: 0;
-}
-.section-head span,
-.service-list span,
-.service-list small {
-  color: var(--pet-text-muted);
-}
-.service-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-.service-list article {
-  display: grid;
-  gap: 6px;
-  padding: 14px;
-  border: 1px solid var(--pet-border);
-  border-radius: 8px;
-  cursor: pointer;
-}
 .apply-form {
   padding-right: 10px;
 }
@@ -292,8 +233,7 @@ export default {
   .detail-main {
     grid-template-columns: 1fr;
   }
-  .detail-head,
-  .section-head {
+  .detail-head {
     align-items: flex-start;
     flex-direction: column;
   }

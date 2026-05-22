@@ -17,8 +17,4 @@ public class PetUserProfile extends PetBaseDomain {
     private String avatar;
     private String bio;
     private String homepageCover;
-    private Integer bloggerStatus;
-    private Integer followerCount;
-    private Integer followingCount;
-    private Integer postCount;
 }

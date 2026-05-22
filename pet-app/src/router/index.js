@@ -21,17 +21,9 @@ const routes = [
       { path: 'adoptions', name: 'Adoptions', component: () => import('@/views/Adoptions') },
       { path: 'adoptions/:id', name: 'AdoptionDetail', component: () => import('@/views/AdoptionDetail') },
       { path: 'adoption-manage', name: 'AdoptionManage', component: () => import('@/views/AdoptionManage'), meta: { auth: true } },
-      { path: 'topics', name: 'Topics', component: () => import('@/views/Topics') },
-      { path: 'posts/:id', name: 'PostDetail', component: () => import('@/views/PostDetail') },
-      { path: 'publish', name: 'PostPublish', component: () => import('@/views/PostPublish'), meta: { auth: true } },
-      { path: 'favorites', name: 'Favorites', component: () => import('@/views/Favorites'), meta: { auth: true } },
-      { path: 'pets', name: 'Pets', component: () => import('@/views/Pets'), meta: { auth: true } },
-      { path: 'services', name: 'Services', component: () => import('@/views/Services') },
-      { path: 'merchant', name: 'Merchant', component: () => import('@/views/Merchant'), meta: { auth: true } },
       { path: 'notifications', name: 'Notifications', component: () => import('@/views/Notifications'), meta: { auth: true } },
-      { path: 'health', name: 'Health', component: () => import('@/views/Health'), meta: { auth: true } },
       { path: 'me', name: 'Me', component: () => import('@/views/Me'), meta: { auth: true } },
-      { path: 'pet-profile', redirect: '/pets' },
+      { path: 'pet-profile', redirect: '/me' },
       { path: 'user-center', redirect: '/me' },
       { path: 'profile', redirect: '/me' }
     ]
