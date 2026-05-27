@@ -33,7 +33,7 @@ export function listMyAdoptions(params) {
 }
 
 export function getAdoption(id) {
-  return request({ url: '/app/pet/adoptions/' + id, method: 'get', headers: { isToken: false } })
+  return request({ url: '/app/pet/adoptions/' + id, method: 'get' })
 }
 
 export function createAdoption(data) {
@@ -82,14 +82,6 @@ export function withdrawAdoptionApplication(id) {
 
 export function confirmAdoptionApplication(id) {
   return request({ url: `/app/pet/adoption-applications/${id}/confirm`, method: 'post' })
-}
-
-export function listAdoptionFollowups(params) {
-  return request({ url: '/app/pet/adoption-followups', method: 'get', params })
-}
-
-export function submitAdoptionFollowup(id, data) {
-  return request({ url: `/app/pet/adoption-followups/${id}/submit`, method: 'post', data })
 }
 
 export function listNotifications(params) {

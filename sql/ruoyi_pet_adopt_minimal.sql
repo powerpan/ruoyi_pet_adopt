@@ -469,14 +469,12 @@ INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`
 (3002, '宠物档案', 3000, 2, 'pet', 'pet/pet/index', '', 1, 0, 'C', '0', '0', 'manager:pet:pet:list', 'guide', 'admin', NOW(), '', NULL, ''),
 (3014, '领养审核', 3000, 3, 'adoption', 'pet/adoption/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoption:list', 'guide', 'admin', NOW(), '', NULL, ''),
 (3015, '领养申请', 3000, 4, 'adoptionApplication', 'pet/adoptionApplication/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoptionApplication:list', 'form', 'admin', NOW(), '', NULL, ''),
-(3016, '领养回访', 3000, 5, 'adoptionFollowup', 'pet/adoptionFollowup/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoptionFollowup:list', 'date', 'admin', NOW(), '', NULL, ''),
 (3012, '数据统计', 3000, 6, 'statistics', 'pet/statistics/index', '', 1, 0, 'C', '0', '0', 'manager:pet:statistics:view', 'chart', 'admin', NOW(), '', NULL, ''),
 (3112, '领养审核操作', 3014, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoption:review', '#', 'admin', NOW(), '', NULL, ''),
-(3113, '领养申请处理', 3015, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoptionApplication:list', '#', 'admin', NOW(), '', NULL, ''),
-(3114, '领养回访处理', 3016, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoptionFollowup:list', '#', 'admin', NOW(), '', NULL, '');
+(3113, '领养申请处理', 3015, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoptionApplication:list', '#', 'admin', NOW(), '', NULL, '');
 
 INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES
-(2, 3000),(2, 3001),(2, 3002),(2, 3014),(2, 3015),(2, 3016),(2, 3012),(2, 3112),(2, 3113),(2, 3114);
+(2, 3000),(2, 3001),(2, 3002),(2, 3014),(2, 3015),(2, 3012),(2, 3112),(2, 3113);
 
 DROP TABLE IF EXISTS `pet_user_profile`;
 CREATE TABLE `pet_user_profile` (
@@ -572,29 +570,6 @@ CREATE TABLE `pet_adoption_message` (
   KEY `idx_pet_adoption_message_application` (`application_id`, `create_time`),
   KEY `idx_pet_adoption_message_pet` (`adoption_pet_id`, `create_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='领养申请对话';
-
-DROP TABLE IF EXISTS `pet_adoption_followup`;
-CREATE TABLE `pet_adoption_followup` (
-  `id` bigint NOT NULL AUTO_INCREMENT,
-  `application_id` bigint NOT NULL,
-  `adoption_pet_id` bigint NOT NULL,
-  `adopter_user_id` bigint NOT NULL,
-  `publisher_user_id` bigint NOT NULL,
-  `followup_round` int DEFAULT 1,
-  `plan_time` datetime DEFAULT NULL,
-  `actual_time` datetime DEFAULT NULL,
-  `health_status` varchar(255) DEFAULT '',
-  `living_status` varchar(500) DEFAULT '',
-  `image_urls` text,
-  `status` tinyint DEFAULT 0 COMMENT '0待回访 1已提交 2正常归档 3异常待处理 4已关闭',
-  `abnormal_reason` varchar(500) DEFAULT '',
-  `handle_result` varchar(500) DEFAULT '',
-  `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL,
-  PRIMARY KEY (`id`),
-  KEY `idx_pet_adoption_followup_user` (`adopter_user_id`, `status`, `plan_time`),
-  KEY `idx_pet_adoption_followup_publisher` (`publisher_user_id`, `status`, `plan_time`),
-  KEY `idx_pet_adoption_followup_pet` (`adoption_pet_id`, `status`, `plan_time`)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='领养回访';
 
 DROP TABLE IF EXISTS `pet_notification`;
 CREATE TABLE `pet_notification` (`id` bigint NOT NULL AUTO_INCREMENT, `receiver_user_id` bigint NOT NULL, `actor_user_id` bigint DEFAULT NULL, `notice_type` varchar(64) NOT NULL, `target_type` varchar(64) DEFAULT '', `target_id` bigint DEFAULT NULL, `title` varchar(160) NOT NULL, `content` varchar(1000) DEFAULT '', `action_url` varchar(255) DEFAULT '', `status` tinyint DEFAULT 0, `read_time` datetime DEFAULT NULL, `create_by` varchar(64) DEFAULT '', `create_time` datetime DEFAULT NULL, `update_by` varchar(64) DEFAULT '', `update_time` datetime DEFAULT NULL, `remark` varchar(500) DEFAULT NULL, PRIMARY KEY (`id`), KEY `idx_pet_notification_user_status` (`receiver_user_id`, `status`, `create_time`), KEY `idx_pet_notification_target` (`target_type`, `target_id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='宠物领养平台通知';

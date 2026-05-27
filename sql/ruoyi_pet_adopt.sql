@@ -123,43 +123,6 @@ INSERT INTO `pet_adoption_application` (`id`, `adoption_pet_id`, `applicant_user
 -- --------------------------------------------------------
 
 --
--- 表的结构 `pet_adoption_followup`
---
-
-CREATE TABLE `pet_adoption_followup` (
-  `id` bigint(20) NOT NULL,
-  `application_id` bigint(20) NOT NULL,
-  `adoption_pet_id` bigint(20) NOT NULL,
-  `adopter_user_id` bigint(20) NOT NULL,
-  `publisher_user_id` bigint(20) NOT NULL,
-  `followup_round` int(11) DEFAULT '1',
-  `plan_time` datetime DEFAULT NULL,
-  `actual_time` datetime DEFAULT NULL,
-  `health_status` varchar(255) DEFAULT '',
-  `living_status` varchar(500) DEFAULT '',
-  `image_urls` text,
-  `status` tinyint(4) DEFAULT '0' COMMENT '0待回访 1已提交 2正常归档 3异常待处理 4已关闭',
-  `abnormal_reason` varchar(500) DEFAULT '',
-  `handle_result` varchar(500) DEFAULT '',
-  `create_by` varchar(64) DEFAULT '',
-  `create_time` datetime DEFAULT NULL,
-  `update_by` varchar(64) DEFAULT '',
-  `update_time` datetime DEFAULT NULL,
-  `remark` varchar(500) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='领养回访';
-
---
--- 转存表中的数据 `pet_adoption_followup`
---
-
-INSERT INTO `pet_adoption_followup` (`id`, `application_id`, `adoption_pet_id`, `adopter_user_id`, `publisher_user_id`, `followup_round`, `plan_time`, `actual_time`, `health_status`, `living_status`, `image_urls`, `status`, `abnormal_reason`, `handle_result`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES
-(1, 2, 10005, 2, 1, 1, '2026-05-20 00:07:31', '2026-05-13 08:46:03', '111', '111', NULL, 2, '111', '', 'adoption', '2026-05-13 00:07:31', 'admin', '2026-05-13 08:46:03', NULL),
-(2, 2, 10005, 2, 1, 2, '2026-06-12 00:07:31', '2026-05-13 08:46:29', '222', '222', NULL, 2, '', '', 'adoption', '2026-05-13 00:07:31', 'admin', '2026-05-13 08:46:29', NULL),
-(3, 2, 10005, 2, 1, 3, '2026-08-11 00:07:31', NULL, '', '', NULL, 0, '', '', 'adoption', '2026-05-13 00:07:31', '', NULL, NULL);
-
--- --------------------------------------------------------
-
---
 -- 表的结构 `pet_adoption_message`
 --
 
@@ -223,10 +186,10 @@ CREATE TABLE `pet_adoption_pet` (
 --
 
 INSERT INTO `pet_adoption_pet` (`id`, `publisher_user_id`, `name`, `species`, `breed`, `gender`, `age_months`, `city`, `cover_url`, `image_urls`, `health_status`, `neutered`, `personality`, `adoption_requirements`, `status`, `audit_reason`, `adopted_user_id`, `adopted_time`, `create_by`, `create_time`, `update_by`, `update_time`, `remark`) VALUES
-(10001, 1, '小糖', '猫', '中华田园橘猫', '公', 8, '广州', '/profile/pet/adoptions/xiaotang-orange-tabby.png', '/profile/pet/adoptions/xiaotang-orange-tabby.png', '体检正常，已完成体内外驱虫。', 1, '亲人、安静，适合有固定作息的家庭。', '需封窗，不散养；接受领养后 7 天、30 天、90 天回访；同意按时补齐疫苗。', 2, '新发布，已进入领养大厅。', NULL, NULL, 'admin', '2026-05-06 17:44:04', 'admin', '2026-05-12 17:44:04', '默认发布内容'),
+(10001, 1, '小糖', '猫', '中华田园橘猫', '公', 8, '广州', '/profile/pet/adoptions/xiaotang-orange-tabby.png', '/profile/pet/adoptions/xiaotang-orange-tabby.png', '体检正常，已完成体内外驱虫。', 1, '亲人、安静，适合有固定作息的家庭。', '需封窗，不散养；同意保持必要沟通；同意按时补齐疫苗。', 2, '新发布，已进入领养大厅。', NULL, NULL, 'admin', '2026-05-06 17:44:04', 'admin', '2026-05-12 17:44:04', '默认发布内容'),
 (10002, 1, '豆包', '狗', '小型混血犬', '母', 14, '深圳', '/profile/pet/adoptions/doubao-mix-dog.png', '/profile/pet/adoptions/doubao-mix-dog.png', '精神状态好，食欲稳定，无明显皮肤问题。', 1, '活泼亲人，会定点如厕，外出牵引表现稳定。', '需每日遛狗，不长期笼养；家中成员需全部同意领养。', 2, '新发布，已进入领养大厅。', NULL, NULL, 'admin', '2026-05-07 17:44:04', 'admin', '2026-05-12 17:44:04', '默认发布内容'),
 (10003, 1, '奶油', '猫', '黑白奶牛猫', '母', 24, '广州', '/profile/pet/adoptions/naiyou-tuxedo-cat.png', '/profile/pet/adoptions/naiyou-tuxedo-cat.png', '体检正常，牙龈和皮毛状态良好。', 1, '慢热但稳定，熟悉后会主动靠近。', '优先有成年猫照护经验的家庭；可接受一周试养观察。', 2, '新发布，已进入领养大厅。', NULL, NULL, 'admin', '2026-05-08 17:44:04', 'admin', '2026-05-12 17:44:04', '默认发布内容'),
-(10004, 1, '大黄', '狗', '金毛寻回犬', '公', 36, '佛山', '/profile/pet/adoptions/dahuang-golden-retriever.png', '/profile/pet/adoptions/dahuang-golden-retriever.png', '体检正常，髋关节筛查无异常。', 1, '温和、服从性好，适合有大犬活动空间的家庭。', '需有稳定居住环境和足够运动时间；接受持续回访。', 2, '新发布，已进入领养大厅。', NULL, NULL, 'admin', '2026-05-09 17:44:04', 'admin', '2026-05-12 17:44:04', '默认发布内容'),
+(10004, 1, '大黄', '狗', '金毛寻回犬', '公', 36, '佛山', '/profile/pet/adoptions/dahuang-golden-retriever.png', '/profile/pet/adoptions/dahuang-golden-retriever.png', '体检正常，髋关节筛查无异常。', 1, '温和、服从性好，适合有大犬活动空间的家庭。', '需有稳定居住环境和足够运动时间；保持必要沟通。', 2, '新发布，已进入领养大厅。', NULL, NULL, 'admin', '2026-05-09 17:44:04', 'admin', '2026-05-12 17:44:04', '默认发布内容'),
 (10005, 1, '花花', '兔', '垂耳兔', '未知', 10, '广州', '/profile/pet/adoptions/huahua-gray-rabbit.png', '/profile/pet/adoptions/huahua-gray-rabbit.png', '食欲正常，便便形态稳定。', 0, '安静、胆小，需要耐心互动。', '需提供足够活动空间、牧草和饮水；不与猫狗混养。', 4, '新发布，已进入领养大厅。', 2, '2026-05-13 00:07:31', 'admin', '2026-05-10 17:44:04', 'admin', '2026-05-13 00:07:31', '默认发布内容'),
 (10006, 1, '瑟瑟', '猫', '三花猫', '母', 6, '广州', '/profile/pet/adoptions/sese-calico-cat.png', '/profile/pet/adoptions/sese-calico-cat.png', '基础检查正常，仍需补充疫苗记录照片。', 0, '好奇、爱玩，适应能力较强。', '需补齐免疫记录后按计划免疫。', 2, '新发布，已进入领养大厅。', NULL, NULL, 'admin', '2026-05-11 17:44:04', 'admin', '2026-05-12 17:44:04', '默认发布内容');
 
@@ -289,8 +252,7 @@ INSERT INTO `pet_notification` (`id`, `receiver_user_id`, `actor_user_id`, `noti
 (7, 2, 1, 'adoption_message', 'adoption_application', 2, '领养沟通有新消息', '111', '/adoption-manage', 1, '2026-05-13 00:06:38', '1', '2026-05-13 00:06:31', 'powerpan', '2026-05-13 00:06:38', NULL),
 (8, 1, 2, 'adoption_message', 'adoption_application', 2, '领养沟通有新消息', '111', '/adoption-manage', 1, '2026-05-13 00:07:00', '2', '2026-05-13 00:06:54', 'admin', '2026-05-13 00:07:00', NULL),
 (9, 2, 1, 'adoption_application_status', 'adoption_application', 2, '已安排看宠', '已取消看宠安排，申请返回沟通中。', '/adoption-manage', 1, '2026-05-13 00:07:17', '1', '2026-05-13 00:07:09', 'powerpan', '2026-05-13 00:07:17', NULL),
-(10, 2, 1, 'adoption_confirmed', 'adoption_application', 2, '领养移交已确认', '你已成功领养宠物「花花」，后续请按回访计划提交照护情况。', '/adoption-manage', 1, '2026-05-13 00:07:43', '1', '2026-05-13 00:07:31', 'powerpan', '2026-05-13 00:07:43', NULL),
-(11, 2, 1, 'adoption_followup_abnormal', 'adoption_followup', 1, '领养回访存在异常', '宠物回访记录已标记异常，请等待平台处理。', '/adoption-manage', 1, '2026-05-13 08:46:19', '1', '2026-05-13 08:45:47', 'powerpan', '2026-05-13 08:46:19', NULL),
+(10, 2, 1, 'adoption_confirmed', 'adoption_application', 2, '领养移交已确认', '你已成功领养宠物「花花」，请按约定完成后续照护。', '/adoption-manage', 1, '2026-05-13 00:07:43', '1', '2026-05-13 00:07:31', 'powerpan', '2026-05-13 00:07:43', NULL),
 (12, 1, 2, 'service_request', 'service_request', 1, '收到新的预约咨询', '领养后基础体检套餐 有新的预约，请在商家工作台处理。', '/merchant', 1, '2026-05-13 08:47:40', '2', '2026-05-13 08:47:31', 'admin', '2026-05-13 08:47:40', NULL),
 (13, 1, 2, 'service_message', 'service_request', 1, '订单对话有新消息', '11111', '/merchant', 1, '2026-05-13 08:47:42', '2', '2026-05-13 08:47:35', 'admin', '2026-05-13 08:47:42', NULL),
 (14, 2, 1, 'service_request_status', 'service_request', 1, '预约已被接受', '你的预约单 #1 已更新为「接受预约」。', '/services', 1, '2026-05-13 08:47:53', '1', '2026-05-13 08:47:50', 'powerpan', '2026-05-13 08:47:53', NULL),
@@ -714,10 +676,8 @@ INSERT INTO `sys_menu` (`menu_id`, `menu_name`, `parent_id`, `order_num`, `path`
 (3012, '数据统计', 3000, 16, 'statistics', 'pet/statistics/index', '', 1, 0, 'C', '0', '0', 'manager:pet:statistics:view', 'chart', 'admin', '2026-05-12 17:44:04', '', NULL, ''),
 (3014, '领养审核', 3000, 4, 'adoption', 'pet/adoption/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoption:list', 'guide', 'admin', '2026-05-12 17:44:04', '', NULL, ''),
 (3015, '领养申请', 3000, 5, 'adoptionApplication', 'pet/adoptionApplication/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoptionApplication:list', 'form', 'admin', '2026-05-12 17:44:04', '', NULL, ''),
-(3016, '领养回访', 3000, 6, 'adoptionFollowup', 'pet/adoptionFollowup/index', '', 1, 0, 'C', '0', '0', 'manager:pet:adoptionFollowup:list', 'date', 'admin', '2026-05-12 17:44:04', '', NULL, ''),
 (3112, '领养审核操作', 3014, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoption:review', '#', 'admin', '2026-05-12 17:44:04', '', NULL, ''),
-(3113, '领养申请处理', 3015, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoptionApplication:list', '#', 'admin', '2026-05-12 17:44:04', '', NULL, ''),
-(3114, '领养回访处理', 3016, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoptionFollowup:list', '#', 'admin', '2026-05-12 17:44:04', '', NULL, '');
+(3113, '领养申请处理', 3015, 1, '#', '', '', 1, 0, 'F', '0', '0', 'manager:pet:adoptionApplication:list', '#', 'admin', '2026-05-12 17:44:04', '', NULL, '');
 
 -- --------------------------------------------------------
 
@@ -869,10 +829,8 @@ INSERT INTO `sys_role_menu` (`role_id`, `menu_id`) VALUES
 (2, 3012),
 (2, 3014),
 (2, 3015),
-(2, 3016),
 (2, 3112),
-(2, 3113),
-(2, 3114);
+(2, 3113);
 
 -- --------------------------------------------------------
 
@@ -970,15 +928,6 @@ ALTER TABLE `pet_adoption_application`
   ADD KEY `idx_pet_adoption_application_pet` (`adoption_pet_id`,`status`,`create_time`),
   ADD KEY `idx_pet_adoption_application_applicant` (`applicant_user_id`,`status`,`create_time`),
   ADD KEY `idx_pet_adoption_application_publisher` (`publisher_user_id`,`status`,`create_time`);
-
---
--- 表的索引 `pet_adoption_followup`
---
-ALTER TABLE `pet_adoption_followup`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `idx_pet_adoption_followup_user` (`adopter_user_id`,`status`,`plan_time`),
-  ADD KEY `idx_pet_adoption_followup_publisher` (`publisher_user_id`,`status`,`plan_time`),
-  ADD KEY `idx_pet_adoption_followup_pet` (`adoption_pet_id`,`status`,`plan_time`);
 
 --
 -- 表的索引 `pet_adoption_message`
@@ -1160,12 +1109,6 @@ ALTER TABLE `gen_table_column`
 --
 ALTER TABLE `pet_adoption_application`
   MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
-
---
--- 使用表AUTO_INCREMENT `pet_adoption_followup`
---
-ALTER TABLE `pet_adoption_followup`
-  MODIFY `id` bigint(20) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- 使用表AUTO_INCREMENT `pet_adoption_message`

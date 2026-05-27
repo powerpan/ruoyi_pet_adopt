@@ -7,11 +7,11 @@ SET FOREIGN_KEY_CHECKS = 0;
 -- Remove old admin menus and permissions that point to deleted Vue pages.
 DELETE FROM `sys_role_menu` WHERE `menu_id` IN
   (3003,3004,3005,3006,3007,3008,3009,3010,3011,3013,
-   3101,3102,3103,3104,3105,3106,3107,3108,3109,3110,3111);
+   3016,3101,3102,3103,3104,3105,3106,3107,3108,3109,3110,3111,3114);
 
 DELETE FROM `sys_menu` WHERE `menu_id` IN
   (3003,3004,3005,3006,3007,3008,3009,3010,3011,3013,
-   3101,3102,3103,3104,3105,3106,3107,3108,3109,3110,3111);
+   3016,3101,3102,3103,3104,3105,3106,3107,3108,3109,3110,3111,3114);
 
 -- Remove the old blogger role and service dictionary.
 DELETE FROM `sys_user_role` WHERE `role_id` = 4;
@@ -37,6 +37,11 @@ DROP TABLE IF EXISTS `pet_boarding_relation`;
 DROP TABLE IF EXISTS `pet_boarding_user_candidate`;
 DROP TABLE IF EXISTS `pet_health_record`;
 DROP TABLE IF EXISTS `pet_reminder`;
+DROP TABLE IF EXISTS `pet_adoption_followup`;
+
+DELETE FROM `pet_notification`
+WHERE `target_type` = 'adoption_followup'
+   OR `notice_type` LIKE 'adoption_followup%';
 
 DROP PROCEDURE IF EXISTS `drop_pet_column_if_exists`;
 DELIMITER $$

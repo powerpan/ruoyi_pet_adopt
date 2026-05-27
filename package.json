@@ -1,0 +1,12 @@
+{
+  "name": "ruoyi-pet-adopt-e2e-tools",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "playwright": "playwright",
+    "playwright:install": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.60.0"
+  }
+}

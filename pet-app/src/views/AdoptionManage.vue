@@ -6,7 +6,7 @@
     <div class="page-head pet-page-title">
       <div>
         <h1>我的领养</h1>
-        <p>管理待领养发布、申请处理、领养进度和后续回访。</p>
+        <p>管理待领养发布、申请处理和领养进度。</p>
       </div>
       <el-button icon="el-icon-back" @click="$router.push('/adoptions')">领养大厅</el-button>
     </div>
@@ -69,7 +69,11 @@
               <template slot-scope="scope">
                 <el-button size="mini" type="text" @click="$router.push('/adoptions/' + scope.row.id)">详情</el-button>
                 <el-button size="mini" type="text" :disabled="!canEditPet(scope.row)" @click="editPet(scope.row)">编辑</el-button>
-                <el-button size="mini" type="text" class="danger-text" :disabled="!canDeletePet(scope.row)" @click="removePet(scope.row)">删除</el-button>
+                <el-tooltip :disabled="canDeletePet(scope.row)" :content="deletePetDisabledReason(scope.row)" placement="top">
+                  <span class="table-action-wrap">
+                    <el-button size="mini" type="text" class="danger-text" :disabled="!canDeletePet(scope.row)" @click="removePet(scope.row)">删除</el-button>
+                  </span>
+                </el-tooltip>
               </template>
             </el-table-column>
           </el-table>
@@ -126,29 +130,6 @@
                 <el-button size="mini" type="text" class="danger-text" :disabled="!canRejectApplication(scope.row)" @click="openApplicationAction(scope.row, 3)">拒绝</el-button>
                 <el-button size="mini" type="text" :disabled="!canCloseApplication(scope.row)" @click="openApplicationAction(scope.row, 7)">关闭</el-button>
                 <el-button size="mini" type="text" :disabled="!canConfirmHandoff(scope.row)" @click="confirmAdoption(scope.row)">确认移交</el-button>
-              </template>
-            </el-table-column>
-          </el-table>
-        </section>
-      </el-tab-pane>
-
-      <el-tab-pane label="回访记录" name="followups">
-        <section class="panel">
-          <div class="panel-head">
-            <h2>回访记录</h2>
-            <el-button size="small" icon="el-icon-refresh" @click="loadFollowups">刷新</el-button>
-          </div>
-          <el-table :data="followups" v-loading="loading.followups">
-            <el-table-column prop="petName" label="宠物" min-width="120" />
-            <el-table-column prop="followupRound" label="轮次" width="80" />
-            <el-table-column prop="planTime" label="计划时间" width="160" />
-            <el-table-column label="状态" width="120">
-              <template slot-scope="scope"><el-tag size="mini" :type="followupStatusTag(scope.row.status)">{{ followupStatus(scope.row.status) }}</el-tag></template>
-            </el-table-column>
-            <el-table-column prop="abnormalReason" label="异常说明" min-width="170" show-overflow-tooltip />
-            <el-table-column label="操作" width="130">
-              <template slot-scope="scope">
-                <el-button size="mini" type="text" :disabled="scope.row.status === 2 || scope.row.status === 4" @click="openFollowup(scope.row)">提交回访</el-button>
               </template>
             </el-table-column>
           </el-table>
@@ -232,19 +213,6 @@
         <el-button type="primary" :loading="savingMyApplication" @click="saveMyApplication">提交补充</el-button>
       </div>
     </el-dialog>
-
-    <el-dialog title="提交回访" :visible.sync="followupDialog" width="620px">
-      <el-form label-width="92px">
-        <el-form-item label="健康情况"><el-input v-model="followupForm.healthStatus" maxlength="255" /></el-form-item>
-        <el-form-item label="生活情况"><el-input v-model="followupForm.livingStatus" type="textarea" :rows="4" maxlength="500" show-word-limit /></el-form-item>
-        <el-form-item label="回访图片"><pet-upload v-model="followupForm.imageUrls" :limit="6" list-type="picture-card" :file-type="['jpg','jpeg','png','gif']" :file-size="8" /></el-form-item>
-        <el-form-item label="异常说明"><el-input v-model="followupForm.abnormalReason" type="textarea" :rows="3" maxlength="500" show-word-limit placeholder="无异常可留空" /></el-form-item>
-      </el-form>
-      <div slot="footer">
-        <el-button @click="followupDialog = false">取消</el-button>
-        <el-button type="primary" :loading="savingFollowup" @click="saveFollowup">提交</el-button>
-      </div>
-    </el-dialog>
   </div>
 </template>
 
@@ -254,12 +222,10 @@ import {
   createAdoption,
   deleteAdoptions,
   listAdoptionApplicationMessages,
-  listAdoptionFollowups,
   listMyAdoptionApplications,
   listMyAdoptions,
   listReceivedAdoptionApplications,
   sendAdoptionApplicationMessage,
-  submitAdoptionFollowup,
   updateAdoption,
   updateAdoptionApplicationStatus,
   updateMyAdoptionApplication,
@@ -275,26 +241,21 @@ export default {
       published: [],
       mine: [],
       received: [],
-      followups: [],
       applicationMessages: [],
-      loading: { published: false, mine: false, received: false, followups: false, messages: false },
+      loading: { published: false, mine: false, received: false, messages: false },
       savingPet: false,
       savingApplication: false,
       savingMyApplication: false,
-      savingFollowup: false,
       sendingApplicationMessage: false,
       applicationDialog: false,
       myApplicationDialog: false,
-      followupDialog: false,
       activeApplication: {},
       activeApplicationRole: 'publisher',
       activeMyApplication: {},
-      activeFollowup: {},
       applicationAction: '',
       applicationMessageText: '',
       applicationForm: this.emptyApplicationForm(),
       myApplicationForm: this.emptyMyApplicationForm(),
-      followupForm: this.emptyFollowupForm(),
       applicationStatusOptions: [
         { label: '已提交', value: 0 },
         { label: '沟通中', value: 1 },
@@ -347,9 +308,6 @@ export default {
         commitment: ''
       }
     },
-    emptyFollowupForm() {
-      return { healthStatus: '', livingStatus: '', imageUrls: '', abnormalReason: '' }
-    },
     hasValidApplicationId(rowOrId) {
       const id = rowOrId && typeof rowOrId === 'object' ? rowOrId.id : rowOrId
       return id !== undefined && id !== null && /^\d+$/.test(String(id).trim())
@@ -361,7 +319,6 @@ export default {
       this.loadPublished()
       this.loadMine()
       this.loadReceived()
-      this.loadFollowups()
     },
     loadPublished() {
       this.loading.published = true
@@ -387,14 +344,6 @@ export default {
         this.loading.received = false
       })
     },
-    loadFollowups() {
-      this.loading.followups = true
-      listAdoptionFollowups({ pageNum: 1, pageSize: 100 }).then(res => {
-        this.followups = res.rows || []
-      }).finally(() => {
-        this.loading.followups = false
-      })
-    },
     savePet() {
       if (!this.form.name || !this.form.species) {
         this.$message.warning('请填写宠物名称和物种')
@@ -415,7 +364,7 @@ export default {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     },
     removePet(row) {
-      this.$confirm(`确认删除待领养宠物「${row.name || row.id}」吗？`, '系统提示', { type: 'warning' }).then(() => {
+      this.$confirm(`确认删除待领养宠物「${row.name || row.id}」吗？相关申请、沟通消息、通知和审核记录也会一起删除。`, '系统提示', { type: 'warning' }).then(() => {
         return deleteAdoptions(row.id)
       }).then(() => {
         this.$message.success('已删除')
@@ -426,7 +375,10 @@ export default {
       return [0, 1, 5, 6].indexOf(Number(row.status)) !== -1
     },
     canDeletePet(row) {
-      return [0, 5, 6].indexOf(Number(row.status)) !== -1
+      return Boolean(row && row.id)
+    },
+    deletePetDisabledReason(row) {
+      return row && row.id ? '' : '记录缺少ID，刷新后重试'
     },
     openApplication(row) {
       this.openApplicationChat(row, 'publisher')
@@ -647,21 +599,6 @@ export default {
         this.loadAll()
       }).catch(() => {})
     },
-    openFollowup(row) {
-      this.activeFollowup = row
-      this.followupForm = this.emptyFollowupForm()
-      this.followupDialog = true
-    },
-    saveFollowup() {
-      this.savingFollowup = true
-      submitAdoptionFollowup(this.activeFollowup.id, this.followupForm).then(() => {
-        this.$message.success('回访已提交')
-        this.followupDialog = false
-        this.loadFollowups()
-      }).finally(() => {
-        this.savingFollowup = false
-      })
-    },
     adoptionStatus(status) {
       return ({ 0: '草稿', 1: '待审核', 2: '已发布', 3: '已预约', 4: '已领养', 5: '已下架', 6: '拒绝' })[status] || '未知'
     },
@@ -710,12 +647,6 @@ export default {
     },
     canWithdrawApplication(row) {
       return [0, 1, 2, 5].indexOf(Number(row.status)) !== -1
-    },
-    followupStatus(status) {
-      return ({ 0: '待回访', 1: '已提交', 2: '正常归档', 3: '异常待处理', 4: '已关闭' })[status] || '未知'
-    },
-    followupStatusTag(status) {
-      return ({ 0: 'warning', 1: '', 2: 'success', 3: 'danger', 4: 'info' })[status] || ''
     },
     isSelfApplicationMessage(item) {
       return item && item.senderRole === this.activeApplicationRole
@@ -862,6 +793,9 @@ export default {
 }
 .danger-text {
   color: #f56c6c;
+}
+.table-action-wrap {
+  display: inline-block;
 }
 @media (max-width: 760px) {
   .page-head,

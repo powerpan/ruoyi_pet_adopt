@@ -33,13 +33,11 @@ import com.ruoyi.common.exception.ServiceException;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.pet.domain.PetAdoptionApplication;
-import com.ruoyi.pet.domain.PetAdoptionFollowup;
 import com.ruoyi.pet.domain.PetAdoptionPet;
 import com.ruoyi.pet.domain.PetAuditRecord;
 import com.ruoyi.pet.domain.PetProfile;
 import com.ruoyi.pet.domain.PetUserProfile;
 import com.ruoyi.pet.mapper.PetAdoptionApplicationMapper;
-import com.ruoyi.pet.mapper.PetAdoptionFollowupMapper;
 import com.ruoyi.pet.mapper.PetAdoptionPetMapper;
 import com.ruoyi.pet.mapper.PetAuditRecordMapper;
 import com.ruoyi.pet.mapper.PetProfileMapper;
@@ -53,7 +51,6 @@ public class PetManagerController extends BaseController {
     @Autowired private PetProfileMapper petProfileMapper;
     @Autowired private PetAdoptionPetMapper adoptionPetMapper;
     @Autowired private PetAdoptionApplicationMapper adoptionApplicationMapper;
-    @Autowired private PetAdoptionFollowupMapper adoptionFollowupMapper;
     @Autowired private PetAuditRecordMapper auditRecordMapper;
     @Autowired private PetNotificationService notificationService;
 
@@ -269,50 +266,6 @@ public class PetManagerController extends BaseController {
         return toAjax(rows);
     }
 
-    @PreAuthorize("@ss.hasPermi('manager:pet:adoptionFollowup:list')")
-    @GetMapping("/adoption-followups/list")
-    public TableDataInfo adoptionFollowupList(PetAdoptionFollowup followup, @RequestParam(required = false) String keyword) {
-        startPage();
-        return getDataTable(adoptionFollowupMapper.selectManagerFollowups(followup == null ? null : followup.getStatus(), keyword));
-    }
-
-    @PreAuthorize("@ss.hasPermi('manager:pet:adoptionFollowup:list')")
-    @PutMapping("/adoption-followups/handle")
-    public AjaxResult handleAdoptionFollowup(@RequestBody PetAdoptionFollowup followup) {
-        if (followup == null || followup.getId() == null || !isAllowedAdoptionFollowupHandleStatus(followup.getStatus())) {
-            return error("回访处理状态不合法");
-        }
-        PetAdoptionFollowup exists = adoptionFollowupMapper.selectById(followup.getId());
-        if (exists == null) {
-            return error("回访记录不存在");
-        }
-        if (exists.getStatus() == null || exists.getStatus() == 2 || exists.getStatus() == 4) {
-            return error(exists.getStatus() == null ? "回访状态异常，请刷新后重试" : "已归档或已关闭的回访不能重复处理");
-        }
-        int rows = adoptionFollowupMapper.update(null, new UpdateWrapper<PetAdoptionFollowup>()
-                .eq("id", followup.getId())
-                .eq("status", exists.getStatus())
-                .set("status", followup.getStatus())
-                .set("handle_result", followup.getHandleResult())
-                .set("update_by", getUsername())
-                .set("update_time", new Date()));
-        if (rows == 0) {
-            return error("回访状态已变化，请刷新后重试");
-        }
-
-        String handleText = adoptionFollowupHandleTitle(followup.getStatus());
-        String msg = StringUtils.isEmpty(followup.getHandleResult())
-                ? (followup.getStatus() == 4 ? "你的领养回访记录有更新。" : "你的领养回访记录有最新处理结果。")
-                : followup.getHandleResult();
-        notificationService.create(exists.getAdopterUserId(), SecurityUtils.getUserId(), "adoption_followup_handle", "adoption_followup",
-                exists.getId(), handleText, msg, "/adoption-manage");
-        if (!exists.getPublisherUserId().equals(exists.getAdopterUserId())) {
-            notificationService.create(exists.getPublisherUserId(), SecurityUtils.getUserId(), "adoption_followup_handle", "adoption_followup",
-                exists.getId(), handleText, msg, "/adoption-manage");
-        }
-        return toAjax(rows);
-    }
-
     @PreAuthorize("@ss.hasPermi('manager:pet:statistics:view')")
     @GetMapping("/statistics/overview")
     public AjaxResult statisticsOverview() {
@@ -324,9 +277,6 @@ public class PetManagerController extends BaseController {
         data.put("successfulAdoptions", adoptionPetMapper.selectCount(new QueryWrapper<PetAdoptionPet>().eq("status", 4)));
         data.put("applications", adoptionApplicationMapper.selectCount(new QueryWrapper<PetAdoptionApplication>()));
         data.put("pendingApplications", adoptionApplicationMapper.selectCount(new QueryWrapper<PetAdoptionApplication>().eq("status", 0)));
-        data.put("followups", adoptionFollowupMapper.selectCount(new QueryWrapper<PetAdoptionFollowup>()));
-        data.put("pendingAdoptionFollowups", adoptionFollowupMapper.selectCount(new QueryWrapper<PetAdoptionFollowup>().eq("status", 0)));
-        data.put("abnormalAdoptionFollowups", adoptionFollowupMapper.selectCount(new QueryWrapper<PetAdoptionFollowup>().eq("status", 3)));
         return AjaxResult.success(data);
     }
 
@@ -366,10 +316,6 @@ public class PetManagerController extends BaseController {
             return currentStatus == 1 || currentStatus == 2 || currentStatus == 5;
         }
         return false;
-    }
-
-    private boolean isAllowedAdoptionFollowupHandleStatus(Integer status) {
-        return status != null && (status == 2 || status == 4);
     }
 
     private boolean hasScheduledAdoptionApplication(Long adoptionPetId) {
@@ -435,16 +381,6 @@ public class PetManagerController extends BaseController {
             return "已关闭";
         }
         return "未知";
-    }
-
-    private String adoptionFollowupHandleTitle(Integer status) {
-        if (status != null && status == 2) {
-            return "回访已正常归档";
-        }
-        if (status != null && status == 4) {
-            return "回访已关闭";
-        }
-        return "回访状态已更新";
     }
 
     private boolean isAllowedAuditStatus(Integer auditStatus, int passStatus, int rejectStatus) {

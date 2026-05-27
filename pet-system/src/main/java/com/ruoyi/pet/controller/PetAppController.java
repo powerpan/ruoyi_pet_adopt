@@ -4,7 +4,6 @@
 package com.ruoyi.pet.controller;
 
 import java.util.Arrays;
-import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -30,16 +29,16 @@ import com.ruoyi.common.core.page.TableDataInfo;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.pet.domain.PetAdoptionApplication;
-import com.ruoyi.pet.domain.PetAdoptionFollowup;
 import com.ruoyi.pet.domain.PetAdoptionMessage;
 import com.ruoyi.pet.domain.PetAdoptionPet;
+import com.ruoyi.pet.domain.PetAuditRecord;
 import com.ruoyi.pet.domain.PetNotification;
 import com.ruoyi.pet.domain.PetProfile;
 import com.ruoyi.pet.domain.PetUserProfile;
 import com.ruoyi.pet.mapper.PetAdoptionApplicationMapper;
-import com.ruoyi.pet.mapper.PetAdoptionFollowupMapper;
 import com.ruoyi.pet.mapper.PetAdoptionMessageMapper;
 import com.ruoyi.pet.mapper.PetAdoptionPetMapper;
+import com.ruoyi.pet.mapper.PetAuditRecordMapper;
 import com.ruoyi.pet.mapper.PetNotificationMapper;
 import com.ruoyi.pet.mapper.PetProfileMapper;
 import com.ruoyi.pet.mapper.PetUserProfileMapper;
@@ -54,7 +53,7 @@ public class PetAppController extends BaseController {
     @Autowired private PetAdoptionPetMapper adoptionPetMapper;
     @Autowired private PetAdoptionApplicationMapper adoptionApplicationMapper;
     @Autowired private PetAdoptionMessageMapper adoptionMessageMapper;
-    @Autowired private PetAdoptionFollowupMapper adoptionFollowupMapper;
+    @Autowired private PetAuditRecordMapper auditRecordMapper;
     @Autowired private PetNotificationService notificationService;
 
     @GetMapping("/profile")
@@ -263,28 +262,46 @@ public class PetAppController extends BaseController {
     }
 
     @DeleteMapping("/adoptions/{ids:[0-9,]+}")
+    @Transactional(rollbackFor = Exception.class)
     public R<Integer> deleteAdoptions(@PathVariable Long[] ids) {
         List<Long> idList = Arrays.asList(ids);
-        List<Long> deletableIds = adoptionPetMapper.selectObjs(new QueryWrapper<PetAdoptionPet>()
+        List<Long> ownedIds = adoptionPetMapper.selectObjs(new QueryWrapper<PetAdoptionPet>()
                 .select("id")
                 .in("id", idList)
-                .eq("publisher_user_id", SecurityUtils.getUserId())
-                .in("status", Arrays.asList(0, 5, 6)))
+                .eq("publisher_user_id", SecurityUtils.getUserId()))
                 .stream()
                 .map(item -> Long.valueOf(String.valueOf(item)))
                 .collect(Collectors.toList());
-        if (deletableIds.isEmpty()) {
-            return R.ok(0);
+        if (ownedIds.isEmpty()) {
+            return R.fail("待领养宠物不存在或无权删除");
         }
-        long applicationCount = adoptionApplicationMapper.selectCount(new QueryWrapper<PetAdoptionApplication>()
-                .in("adoption_pet_id", deletableIds));
-        long followupCount = adoptionFollowupMapper.selectCount(new QueryWrapper<PetAdoptionFollowup>()
-                .in("adoption_pet_id", deletableIds));
-        if (applicationCount > 0 || followupCount > 0) {
-            return R.fail("待领养宠物已有申请或回访记录，请改为下架以保留业务历史");
+
+        List<Long> applicationIds = adoptionApplicationMapper.selectObjs(new QueryWrapper<PetAdoptionApplication>()
+                .select("id")
+                .in("adoption_pet_id", ownedIds))
+                .stream()
+                .map(item -> Long.valueOf(String.valueOf(item)))
+                .collect(Collectors.toList());
+
+        notificationMapper.delete(new QueryWrapper<PetNotification>()
+                .eq("target_type", "adoption_pet")
+                .in("target_id", ownedIds));
+        auditRecordMapper.delete(new QueryWrapper<PetAuditRecord>()
+                .eq("target_type", "adoption_pet")
+                .in("target_id", ownedIds));
+        adoptionMessageMapper.delete(new QueryWrapper<PetAdoptionMessage>()
+                .in("adoption_pet_id", ownedIds));
+        adoptionApplicationMapper.delete(new QueryWrapper<PetAdoptionApplication>()
+                .in("adoption_pet_id", ownedIds));
+
+        if (!applicationIds.isEmpty()) {
+            notificationMapper.delete(new QueryWrapper<PetNotification>()
+                    .eq("target_type", "adoption_application")
+                    .in("target_id", applicationIds));
         }
         return R.ok(adoptionPetMapper.delete(new QueryWrapper<PetAdoptionPet>()
-                .in("id", deletableIds)));
+                .in("id", ownedIds)
+                .eq("publisher_user_id", SecurityUtils.getUserId())));
     }
 
     @PostMapping("/adoptions/{id:[0-9]+}/applications")
@@ -597,49 +614,13 @@ public class PetAppController extends BaseController {
         }
 
         createProfileFromAdoption(pet, application.getApplicantUserId());
-        createAdoptionFollowupPlans(application, pet, now);
         notificationService.create(application.getApplicantUserId(), SecurityUtils.getUserId(), "adoption_confirmed",
-                "adoption_application", application.getId(), "领养移交已确认", "你已成功领养宠物「" + pet.getName() + "」，后续请按回访计划提交照护情况。", "/adoption-manage");
-        return R.ok(rows);
-    }
-
-    @GetMapping("/adoption-followups")
-    public TableDataInfo adoptionFollowups(@RequestParam(required = false) Integer status) {
-        startPage();
-        return getDataTable(adoptionFollowupMapper.selectUserFollowups(SecurityUtils.getUserId(), status));
-    }
-
-    @PostMapping("/adoption-followups/{id:[0-9]+}/submit")
-    public R<Integer> submitAdoptionFollowup(@PathVariable Long id, @RequestBody PetAdoptionFollowup followup) {
-        PetAdoptionFollowup exists = adoptionFollowupMapper.selectById(id);
-        Long userId = SecurityUtils.getUserId();
-        if (exists == null || (!userId.equals(exists.getAdopterUserId()) && !userId.equals(exists.getPublisherUserId()))) {
-            return R.fail("回访记录不存在或无权提交");
-        }
-        if (exists.getStatus() != null && (exists.getStatus() == 2 || exists.getStatus() == 4)) {
-            return R.fail("已归档或已关闭的回访不能重复提交");
-        }
-        PetAdoptionFollowup update = new PetAdoptionFollowup();
-        update.setId(id);
-        update.setActualTime(new Date());
-        update.setHealthStatus(followup.getHealthStatus());
-        update.setLivingStatus(followup.getLivingStatus());
-        update.setImageUrls(followup.getImageUrls());
-        update.setAbnormalReason(followup.getAbnormalReason());
-        update.setStatus(StringUtils.isEmpty(followup.getAbnormalReason()) ? 2 : 3);
-        update.setUpdateBy(SecurityUtils.getUsername());
-        update.setUpdateTime(new Date());
-        int rows = adoptionFollowupMapper.updateById(update);
-        if (update.getStatus() == 3) {
-            Long receiver = userId.equals(exists.getAdopterUserId()) ? exists.getPublisherUserId() : exists.getAdopterUserId();
-            notificationService.create(receiver, userId, "adoption_followup_abnormal", "adoption_followup",
-                    id, "领养回访存在异常", "宠物回访记录已标记异常，请等待平台处理。", "/adoption-manage");
-        }
+                "adoption_application", application.getId(), "领养移交已确认", "你已成功领养宠物「" + pet.getName() + "」，请按约定完成后续照护。", "/adoption-manage");
         return R.ok(rows);
     }
 
     private boolean isPublicAdoptionStatus(Integer status) {
-        return status != null && (status == 2 || status == 3 || status == 4);
+        return status != null && (status == 2 || status == 3);
     }
 
     private void refreshAdoptionReservationState(Long adoptionPetId) {
@@ -745,26 +726,6 @@ public class PetAppController extends BaseController {
         pet.setCreateBy("adoption");
         pet.setCreateTime(new Date());
         petProfileMapper.insert(pet);
-    }
-
-    private void createAdoptionFollowupPlans(PetAdoptionApplication application, PetAdoptionPet pet, Date baseTime) {
-        int[] days = new int[] {7, 30, 90};
-        for (int i = 0; i < days.length; i++) {
-            Calendar calendar = Calendar.getInstance();
-            calendar.setTime(baseTime);
-            calendar.add(Calendar.DAY_OF_MONTH, days[i]);
-            PetAdoptionFollowup followup = new PetAdoptionFollowup();
-            followup.setApplicationId(application.getId());
-            followup.setAdoptionPetId(pet.getId());
-            followup.setAdopterUserId(application.getApplicantUserId());
-            followup.setPublisherUserId(application.getPublisherUserId());
-            followup.setFollowupRound(i + 1);
-            followup.setPlanTime(calendar.getTime());
-            followup.setStatus(0);
-            followup.setCreateBy("adoption");
-            followup.setCreateTime(new Date());
-            adoptionFollowupMapper.insert(followup);
-        }
     }
 
     private Long anonymousUserIdOrNull() {

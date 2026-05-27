@@ -48,7 +48,7 @@
         <el-form-item label="居住情况"><el-input v-model="form.housingType" maxlength="64" placeholder="自有住房、租房、合住等" /></el-form-item>
         <el-form-item label="养宠经验"><el-input v-model="form.petExperience" type="textarea" :rows="3" maxlength="500" show-word-limit /></el-form-item>
         <el-form-item label="申请理由"><el-input v-model="form.applyReason" type="textarea" :rows="3" maxlength="1000" show-word-limit /></el-form-item>
-        <el-form-item label="领养承诺"><el-input v-model="form.commitment" type="textarea" :rows="3" maxlength="1000" show-word-limit placeholder="例如：不弃养、接受回访、按时免疫" /></el-form-item>
+        <el-form-item label="领养承诺"><el-input v-model="form.commitment" type="textarea" :rows="3" maxlength="1000" show-word-limit placeholder="例如：不弃养、按时免疫、长期负责" /></el-form-item>
       </el-form>
       <div slot="footer">
         <el-button @click="applyDialog = false">取消</el-button>

@@ -9,7 +9,5 @@ export const petApi = {
   updateAdoptionStatus: data => request({ url: '/manager/pet/adoptions/status', method: 'put', data }),
   listAdoptionApplications: query => request({ url: '/manager/pet/adoption-applications/list', method: 'get', params: query }),
   updateAdoptionApplicationStatus: data => request({ url: '/manager/pet/adoption-applications/status', method: 'put', data }),
-  listAdoptionFollowups: query => request({ url: '/manager/pet/adoption-followups/list', method: 'get', params: query }),
-  handleAdoptionFollowup: data => request({ url: '/manager/pet/adoption-followups/handle', method: 'put', data }),
   overview: () => request({ url: '/manager/pet/statistics/overview', method: 'get' })
 }

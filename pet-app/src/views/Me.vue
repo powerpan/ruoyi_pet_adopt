@@ -12,7 +12,7 @@
         <div class="title-row">
           <h1>{{ profile.nickname || '我的主页' }}</h1>
         </div>
-        <p>{{ profile.bio || '记录宠物领养经历，专注于“领养—沟通—确认—回访”闭环。' }}</p>
+        <p>{{ profile.bio || '记录宠物领养经历，专注于“领养—沟通—确认”主流程。' }}</p>
       </div>
       <div class="hero-actions">
         <el-button type="primary" :loading="saving" @click="saveProfile">保存主页</el-button>

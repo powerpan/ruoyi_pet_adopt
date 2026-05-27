@@ -3,7 +3,7 @@
     <div class="page-head pet-page-title">
       <div>
         <h1>通知中心</h1>
-        <p>领养审核、申请状态、沟通与回访都会沉淀在这里。</p>
+        <p>领养审核、申请状态与沟通消息都会沉淀在这里。</p>
       </div>
       <div class="head-actions">
         <el-select v-model="query.status" clearable size="small" placeholder="全部状态" @change="load">
@@ -143,9 +143,7 @@ export default {
         adoption_application: '领养申请',
         adoption_application_status: '申请进度',
         adoption_message: '领养沟通',
-        adoption_confirmed: '移交确认',
-        adoption_followup_abnormal: '回访异常',
-        adoption_followup_handle: '回访处理'
+        adoption_confirmed: '移交确认'
       })[type] || '系统通知'
     },
     noticeIcon(type) {
@@ -155,9 +153,7 @@ export default {
         adoption_application: 'el-icon-document-add',
         adoption_application_status: 'el-icon-document-checked',
         adoption_message: 'el-icon-chat-dot-round',
-        adoption_confirmed: 'el-icon-success',
-        adoption_followup_abnormal: 'el-icon-warning-outline',
-        adoption_followup_handle: 'el-icon-finished'
+        adoption_confirmed: 'el-icon-success'
       })[type] || 'el-icon-bell'
     }
   }

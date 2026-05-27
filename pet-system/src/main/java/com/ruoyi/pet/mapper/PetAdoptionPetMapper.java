@@ -16,7 +16,7 @@ public interface PetAdoptionPetMapper extends BaseMapper<PetAdoptionPet> {
         "from pet_adoption_pet p",
         "left join sys_user pu on p.publisher_user_id = pu.user_id",
         "left join sys_user au on p.adopted_user_id = au.user_id",
-        "where p.status in (2, 3, 4)",
+        "where p.status in (2, 3)",
         "<if test='status != null'>and p.status = #{status}</if>",
         "<if test='species != null and species != \"\"'>and p.species = #{species}</if>",
         "<if test='city != null and city != \"\"'>and p.city like concat('%', #{city}, '%')</if>",

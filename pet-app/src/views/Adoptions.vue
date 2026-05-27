@@ -27,7 +27,6 @@
       <el-select v-model="query.status" clearable placeholder="状态" class="filter-select">
         <el-option label="可申请" :value="2" />
         <el-option label="已预约" :value="3" />
-        <el-option label="已领养" :value="4" />
       </el-select>
       <el-button type="primary" icon="el-icon-search" :loading="loading" @click="load">搜索</el-button>
       <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
@@ -103,10 +102,10 @@ export default {
       return month ? `${year}岁${month}个月` : `${year}岁`
     },
     statusText(status) {
-      return ({ 2: '可申请', 3: '已预约', 4: '已领养' })[status] || '待处理'
+      return ({ 2: '可申请', 3: '已预约' })[status] || '待处理'
     },
     statusTag(status) {
-      return ({ 2: 'success', 3: 'warning', 4: 'info' })[status] || ''
+      return ({ 2: 'success', 3: 'warning' })[status] || ''
     }
   }
 }
