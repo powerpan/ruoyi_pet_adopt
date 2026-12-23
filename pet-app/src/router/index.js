@@ -4,7 +4,6 @@
 import Vue from 'vue'
 import VueRouter from 'vue-router'
 import Layout from '@/components/layout/Layout'
-import { getToken } from '@/utils/auth'
 
 Vue.use(VueRouter)
 
@@ -23,7 +22,6 @@ const routes = [
       { path: 'adoption-manage', name: 'AdoptionManage', component: () => import('@/views/AdoptionManage'), meta: { auth: true } },
       { path: 'notifications', name: 'Notifications', component: () => import('@/views/Notifications'), meta: { auth: true } },
       { path: 'me', name: 'Me', component: () => import('@/views/Me'), meta: { auth: true } },
-      { path: 'pet-profile', redirect: '/me' },
       { path: 'user-center', redirect: '/me' },
       { path: 'profile', redirect: '/me' }
     ]
@@ -35,14 +33,6 @@ const router = new VueRouter({
   base: process.env.BASE_URL,
   routes,
   scrollBehavior: () => ({ x: 0, y: 0 })
-})
-
-router.beforeEach((to, from, next) => {
-  if (to.meta && to.meta.auth && !getToken()) {
-    next({ path: '/login', query: { redirect: to.fullPath } })
-    return
-  }
-  next()
 })
 
 export default router

@@ -14,7 +14,7 @@
       <div class="hero-board">
         <div class="board-row">
           <span>待领养数量</span>
-          <strong>{{ adoptions.length }}</strong>
+          <strong>{{ total }}</strong>
         </div>
         <div class="board-row">
           <span>当前检索</span>
@@ -24,8 +24,8 @@
     </section>
 
     <section class="toolbar">
-      <el-input v-model="query.keyword" placeholder="搜索名称、品种、领养要求" clearable @keyup.enter.native="load" />
-      <el-button type="primary" icon="el-icon-search" :loading="loading" @click="load">搜索</el-button>
+      <el-input v-model="query.keyword" placeholder="搜索名称、品种、领养要求" clearable @keyup.enter.native="search" />
+      <el-button type="primary" icon="el-icon-search" :loading="loading" @click="search">搜索</el-button>
       <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
     </section>
 
@@ -47,6 +47,8 @@
       </article>
       <el-empty v-if="!loading && adoptions.length === 0" description="暂无可领养宠物，先去发布一只吧" />
     </section>
+
+    <pagination v-show="total > 0" :total="total" :page.sync="query.pageNum" :limit.sync="query.pageSize" @pagination="load" />
   </div>
 </template>
 
@@ -65,6 +67,7 @@ export default {
         pageSize: 24
       },
       adoptions: [],
+      total: 0,
       loading: false
     }
   },
@@ -81,12 +84,17 @@ export default {
       }
       listAdoptions(params).then(res => {
         this.adoptions = res.rows || []
+        this.total = res.total || 0
       }).finally(() => {
         this.loading = false
       })
     },
     reset() {
       this.query.keyword = ''
+      this.query.pageNum = 1
+      this.load()
+    },
+    search() {
       this.query.pageNum = 1
       this.load()
     },

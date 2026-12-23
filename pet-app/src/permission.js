@@ -36,9 +36,9 @@ router.beforeEach((to, from, next) => {
           next()
         }).catch(err => {
           isRelogin.show = false
-          store.dispatch('LogOut').then(() => {
+          store.dispatch('FedLogOut').then(() => {
             Message.error(err)
-            next({ path: '/' })
+            next({ path: '/login', query: { redirect: to.fullPath } })
           })
         })
       } else {
@@ -51,9 +51,10 @@ router.beforeEach((to, from, next) => {
           isRelogin.show = false
           next({ ...to, replace: true }) // hack方法 确保addRoutes已完成
         }).catch(err => {
-            store.dispatch('LogOut').then(() => {
+            store.dispatch('FedLogOut').then(() => {
+              isRelogin.show = false
               Message.error(err)
-              next({ path: '/' })
+              next({ path: '/login', query: { redirect: to.fullPath } })
             })
           })
       } else {

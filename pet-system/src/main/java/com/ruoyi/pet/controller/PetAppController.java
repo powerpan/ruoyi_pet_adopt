@@ -139,49 +139,6 @@ public class PetAppController extends BaseController {
                 .eq("receiver_user_id", SecurityUtils.getUserId())));
     }
 
-    @GetMapping("/pets")
-    public TableDataInfo pets() {
-        startPage();
-        QueryWrapper<PetProfile> wrapper = new QueryWrapper<>();
-        wrapper.eq("user_id", SecurityUtils.getUserId()).orderByDesc("create_time");
-        return getDataTable(petProfileMapper.selectList(wrapper));
-    }
-
-    @PostMapping("/pets")
-    public R<Integer> addPet(@RequestBody PetProfile pet) {
-        if (pet == null || StringUtils.isEmpty(pet.getName()) || StringUtils.isEmpty(pet.getSpecies())) {
-            return R.fail("请填写宠物名称和物种");
-        }
-        pet.setUserId(SecurityUtils.getUserId());
-        pet.setStatus(defaultInt(pet.getStatus(), 0));
-        pet.setCreateBy(SecurityUtils.getUsername());
-        pet.setCreateTime(new Date());
-        return R.ok(petProfileMapper.insert(pet));
-    }
-
-    @PutMapping("/pets")
-    public R<Integer> updatePet(@RequestBody PetProfile pet) {
-        if (pet == null || pet.getId() == null) {
-            return R.fail("宠物档案不存在");
-        }
-        if (StringUtils.isEmpty(pet.getName()) || StringUtils.isEmpty(pet.getSpecies())) {
-            return R.fail("请填写宠物名称和物种");
-        }
-        pet.setUserId(SecurityUtils.getUserId());
-        pet.setUpdateBy(SecurityUtils.getUsername());
-        pet.setUpdateTime(new Date());
-        return R.ok(petProfileMapper.update(pet, new UpdateWrapper<PetProfile>()
-                .eq("id", pet.getId())
-                .eq("user_id", pet.getUserId())));
-    }
-
-    @DeleteMapping("/pets/{ids:[0-9,]+}")
-    public R<Integer> deletePets(@PathVariable Long[] ids) {
-        return R.ok(petProfileMapper.delete(new QueryWrapper<PetProfile>()
-                .in("id", Arrays.asList(ids))
-                .eq("user_id", SecurityUtils.getUserId())));
-    }
-
     @Anonymous
     @GetMapping("/adoptions")
     public TableDataInfo adoptionList(@RequestParam(required = false) String keyword,
@@ -418,7 +375,9 @@ public class PetAppController extends BaseController {
         if (!canTransitionAdoptionApplication(exists.getStatus(), application.getStatus())) {
             return R.fail("当前申请状态不能更新为「" + adoptionApplicationStatusText(application.getStatus()) + "」");
         }
-        if (application.getStatus() != null && application.getStatus() == 5) {
+        boolean scheduling = application.getStatus() != null && application.getStatus() == 5;
+        boolean adjustingSchedule = scheduling && exists.getStatus() != null && exists.getStatus() == 5;
+        if (scheduling) {
             if (exists.getStatus() == null || (exists.getStatus() != 1 && exists.getStatus() != 5)) {
                 return R.fail("请先进入沟通，再安排看宠");
             }
@@ -432,8 +391,19 @@ public class PetAppController extends BaseController {
             if (scheduledCount > 0) {
                 return R.fail("该宠物已有约看中的申请，请先处理原约看安排");
             }
-            if (pet.getStatus() != null && pet.getStatus() != 2 && pet.getStatus() != 3) {
+            if (adjustingSchedule && pet.getStatus() != null && pet.getStatus() != 2 && pet.getStatus() != 3) {
                 return R.fail("当前宠物状态不能安排看宠预约");
+            }
+            if (!adjustingSchedule) {
+                int petRows = adoptionPetMapper.update(null, new UpdateWrapper<PetAdoptionPet>()
+                        .eq("id", pet.getId())
+                        .eq("status", 2)
+                        .set("status", 3)
+                        .set("update_by", SecurityUtils.getUsername())
+                        .set("update_time", new Date()));
+                if (petRows == 0) {
+                    return R.fail("该宠物已有约看中的申请或状态已变化，请刷新后重试");
+                }
             }
         }
 
@@ -451,9 +421,12 @@ public class PetAppController extends BaseController {
                 .eq("publisher_user_id", SecurityUtils.getUserId())
                 .eq("status", exists.getStatus()));
         if (rows == 0) {
+            if (scheduling && !adjustingSchedule) {
+                throw new RuntimeException("申请状态已变化，请刷新后重试");
+            }
             return R.fail("申请状态已变化，请刷新后重试");
         }
-        if (application.getStatus() != null && application.getStatus() == 5) {
+        if (adjustingSchedule) {
             int petRows = adoptionPetMapper.update(null, new UpdateWrapper<PetAdoptionPet>()
                     .eq("id", pet.getId())
                     .in("status", Arrays.asList(2, 3))

@@ -4,22 +4,6 @@ export function getProfile(config = {}) {
   return request({ url: '/app/pet/profile', method: 'get', ...config })
 }
 
-export function listPets(params, config = {}) {
-  return request({ url: '/app/pet/pets', method: 'get', params, ...config })
-}
-
-export function addPet(data) {
-  return request({ url: '/app/pet/pets', method: 'post', data })
-}
-
-export function updatePet(data) {
-  return request({ url: '/app/pet/pets', method: 'put', data })
-}
-
-export function deletePets(ids) {
-  return request({ url: '/app/pet/pets/' + ids, method: 'delete' })
-}
-
 export function updateProfile(data, config = {}) {
   return request({ url: '/app/pet/profile', method: 'put', data, ...config })
 }

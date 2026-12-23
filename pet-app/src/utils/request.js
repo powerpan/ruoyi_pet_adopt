@@ -1,9 +1,10 @@
 // 引入axios库，用于发送HTTP请求
 import axios from 'axios'
-// 从element-ui中引入Notification、MessageBox、Message、Loading用于用户界面消息提示
-import { Notification, MessageBox, Message, Loading } from 'element-ui'
+// 从element-ui中引入Notification、Message、Loading用于用户界面消息提示
+import { Notification, Message, Loading } from 'element-ui'
 // 引入Vuex中的store对象，用于状态管理
 import store from '@/store'
+import router from '@/router'
 // 引入获取token的函数，用于身份认证
 import { getToken } from '@/utils/auth'
 // 引入自定义错误码处理
@@ -19,6 +20,22 @@ import { saveAs } from 'file-saver'
 let downloadLoadingInstance;
 // 是否显示重新登录的标志对象，初始状态为不显示
 export let isRelogin = { show: false };
+
+function redirectToLogin(message, noErrorMessage) {
+  if (!noErrorMessage) {
+    Message({ message, type: 'error' })
+  }
+  if (!isRelogin.show) {
+    isRelogin.show = true
+    const current = router.currentRoute
+    const redirect = current && current.fullPath && current.fullPath !== '/login' ? current.fullPath : '/'
+    store.dispatch('FedLogOut').finally(() => {
+      router.replace({ path: '/login', query: { redirect } }).catch(() => {})
+      isRelogin.show = false
+    })
+  }
+  return Promise.reject(new Error(message))
+}
 
 // 设置axios的默认请求头，指定内容类型为JSON格式并设置字符编码
 axios.defaults.headers['Content-Type'] = 'application/json;charset=utf-8'
@@ -121,10 +138,7 @@ service.interceptors.response.use(
     // 处理未授权（401）情况，提示重新登录，这部分默认注释说明可自行开启
     if (numCode === 401) {
       const authMsg = res.data.msg || '登录状态已过期，请重新登录'
-      if (!noErrorMessage) {
-        Message({ message: authMsg, type: 'error' })
-      }
-      return Promise.reject(new Error(authMsg))
+      return redirectToLogin(authMsg, noErrorMessage)
     }
     // 处理500错误，弹出错误提示，并拒绝该请求
     else if (numCode === 500) {
@@ -172,6 +186,7 @@ service.interceptors.response.use(
       const path = error.response && error.response.data && error.response.data.path
       if (status === 401) {
         message = "登录状态已过期，请重新登录";
+        return redirectToLogin(message, noErrorMessage)
       } else if (status === 404) {
         message = path && path.indexOf('/dev-api/') === 0
           ? "接口不存在或本地代理未正确转发"

@@ -6,9 +6,12 @@
         <p>领养审核、申请状态与沟通消息都会沉淀在这里。</p>
       </div>
       <div class="head-actions">
-        <el-select v-model="query.status" clearable size="small" placeholder="全部状态" @change="load">
+        <el-select v-model="query.status" clearable size="small" placeholder="全部状态" @change="resetAndLoad">
           <el-option label="未读" :value="0" />
           <el-option label="已读" :value="1" />
+        </el-select>
+        <el-select v-model="query.noticeType" clearable size="small" placeholder="全部类型" @change="resetAndLoad">
+          <el-option v-for="item in noticeTypeOptions" :key="item.value" :label="item.label" :value="item.value" />
         </el-select>
         <el-button icon="el-icon-refresh" :loading="loading" @click="load">刷新</el-button>
         <el-button type="primary" icon="el-icon-check" :disabled="unreadCount === 0" @click="markAllRead">全部已读</el-button>
@@ -78,7 +81,17 @@ export default {
       total: 0,
       unreadCount: 0,
       loading: false,
-      query: { pageNum: 1, pageSize: 10, status: '' }
+      query: { pageNum: 1, pageSize: 10, status: '', noticeType: '' },
+      noticeTypeOptions: [
+        { label: '领养审核', value: 'adoption_audit' },
+        { label: '领养状态', value: 'adoption_status' },
+        { label: '领养申请', value: 'adoption_application' },
+        { label: '申请进度', value: 'adoption_application_status' },
+        { label: '资料补充', value: 'adoption_application_update' },
+        { label: '申请撤回', value: 'adoption_application_withdraw' },
+        { label: '领养沟通', value: 'adoption_message' },
+        { label: '移交确认', value: 'adoption_confirmed' }
+      ]
     }
   },
   created() {
@@ -87,7 +100,11 @@ export default {
   methods: {
     load() {
       this.loading = true
-      const params = { ...this.query, status: this.query.status === '' ? undefined : this.query.status }
+      const params = {
+        ...this.query,
+        status: this.query.status === '' ? undefined : this.query.status,
+        noticeType: this.query.noticeType || undefined
+      }
       listNotifications(params).then(res => {
         this.notifications = res.rows || []
         this.total = res.total || 0
@@ -101,6 +118,10 @@ export default {
         this.unreadCount = Number((res && res.data) || 0)
         window.dispatchEvent(new Event('pet-notification-updated'))
       })
+    },
+    resetAndLoad() {
+      this.query.pageNum = 1
+      this.load()
     },
     markRead(item) {
       readNotification(item.id).then(() => {
@@ -142,6 +163,8 @@ export default {
         adoption_status: '领养状态',
         adoption_application: '领养申请',
         adoption_application_status: '申请进度',
+        adoption_application_update: '资料补充',
+        adoption_application_withdraw: '申请撤回',
         adoption_message: '领养沟通',
         adoption_confirmed: '移交确认'
       })[type] || '系统通知'
@@ -152,6 +175,8 @@ export default {
         adoption_status: 'el-icon-refresh',
         adoption_application: 'el-icon-document-add',
         adoption_application_status: 'el-icon-document-checked',
+        adoption_application_update: 'el-icon-edit-outline',
+        adoption_application_withdraw: 'el-icon-refresh-left',
         adoption_message: 'el-icon-chat-dot-round',
         adoption_confirmed: 'el-icon-success'
       })[type] || 'el-icon-bell'

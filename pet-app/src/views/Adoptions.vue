@@ -15,20 +15,20 @@
     </div>
 
     <section class="toolbar">
-      <el-input v-model="query.keyword" placeholder="搜索名称、品种或领养要求" clearable @keyup.enter.native="load" />
-      <el-select v-model="query.species" clearable placeholder="物种" class="filter-select">
+      <el-input v-model="query.keyword" placeholder="搜索名称、品种或领养要求" clearable @keyup.enter.native="search" />
+      <el-select v-model="query.species" clearable placeholder="物种" class="filter-select" @change="search">
         <el-option label="猫" value="猫" />
         <el-option label="狗" value="狗" />
         <el-option label="兔" value="兔" />
         <el-option label="鸟" value="鸟" />
         <el-option label="其他" value="其他" />
       </el-select>
-      <el-input v-model="query.city" placeholder="城市" clearable class="city-input" @keyup.enter.native="load" />
-      <el-select v-model="query.status" clearable placeholder="状态" class="filter-select">
+      <el-input v-model="query.city" placeholder="城市" clearable class="city-input" @keyup.enter.native="search" />
+      <el-select v-model="query.status" clearable placeholder="状态" class="filter-select" @change="search">
         <el-option label="可申请" :value="2" />
         <el-option label="已预约" :value="3" />
       </el-select>
-      <el-button type="primary" icon="el-icon-search" :loading="loading" @click="load">搜索</el-button>
+      <el-button type="primary" icon="el-icon-search" :loading="loading" @click="search">搜索</el-button>
       <el-button icon="el-icon-refresh" @click="reset">重置</el-button>
     </section>
 
@@ -51,6 +51,8 @@
       </article>
       <el-empty v-if="!loading && rows.length === 0" description="暂无符合条件的待领养宠物" />
     </section>
+
+    <pagination v-show="total > 0" :total="total" :page.sync="query.pageNum" :limit.sync="query.pageSize" @pagination="load" />
   </div>
 </template>
 
@@ -64,11 +66,12 @@ export default {
     return {
       loading: false,
       rows: [],
+      total: 0,
       query: {
         keyword: '',
         species: '',
         city: '',
-        status: '',
+        status: 2,
         pageNum: 1,
         pageSize: 24
       }
@@ -83,12 +86,17 @@ export default {
       const params = { ...this.query, status: this.query.status || undefined }
       listAdoptions(params).then(res => {
         this.rows = res.rows || []
+        this.total = res.total || 0
       }).finally(() => {
         this.loading = false
       })
     },
     reset() {
-      this.query = { keyword: '', species: '', city: '', status: '', pageNum: 1, pageSize: 24 }
+      this.query = { keyword: '', species: '', city: '', status: 2, pageNum: 1, pageSize: 24 }
+      this.load()
+    },
+    search() {
+      this.query.pageNum = 1
       this.load()
     },
     backgroundImage(url) {

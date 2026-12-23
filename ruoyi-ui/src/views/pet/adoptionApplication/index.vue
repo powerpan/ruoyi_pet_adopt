@@ -174,7 +174,7 @@ export default {
       const current = Number(this.active.status)
       if (next === 1) return [0, 5].includes(current)
       if (next === 2) return [0, 1].includes(current)
-      if (next === 3) return [0, 1, 2].includes(current)
+      if (next === 3) return [0, 1, 2, 5].includes(current)
       if (next === 5) return [1, 5].includes(current)
       if (next === 7) return [1, 2, 5].includes(current)
       return false

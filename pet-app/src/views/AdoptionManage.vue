@@ -11,7 +11,7 @@
       <el-button icon="el-icon-back" @click="$router.push('/adoptions')">领养大厅</el-button>
     </div>
 
-    <el-tabs v-model="activeTab" @tab-click="loadAll">
+    <el-tabs v-model="activeTab" @tab-click="loadActiveTab">
       <el-tab-pane label="发布领养" name="publish">
         <section class="panel form-panel">
           <div class="panel-head">
@@ -269,7 +269,16 @@ export default {
     }
   },
   created() {
-    this.loadAll()
+    this.loadActiveTab()
+  },
+  watch: {
+    '$route.query.tab'(tab) {
+      const next = tab || 'publish'
+      if (next !== this.activeTab) {
+        this.activeTab = next
+        this.loadActiveTab()
+      }
+    }
   },
   computed: {
     applicationDialogTitle() {
@@ -319,6 +328,15 @@ export default {
       this.loadPublished()
       this.loadMine()
       this.loadReceived()
+    },
+    loadActiveTab() {
+      if (this.activeTab === 'mine') {
+        this.loadMine()
+      } else if (this.activeTab === 'received') {
+        this.loadReceived()
+      } else {
+        this.loadPublished()
+      }
     },
     loadPublished() {
       this.loading.published = true
@@ -634,7 +652,7 @@ export default {
       return row && Number(row.status) === 5
     },
     canRejectApplication(row) {
-      return row && [0, 1, 2].includes(Number(row.status))
+      return row && [0, 1, 2, 5].includes(Number(row.status))
     },
     canCloseApplication(row) {
       return row && [1, 2, 5].includes(Number(row.status))

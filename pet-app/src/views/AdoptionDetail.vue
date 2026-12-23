@@ -40,6 +40,8 @@
       </div>
     </section>
 
+    <el-empty v-else-if="!loading" :description="errorText || '待领养宠物不存在或暂未公开'" />
+
     <el-dialog title="提交领养申请" :visible.sync="applyDialog" width="620px">
       <el-form label-width="92px" class="apply-form">
         <el-form-item label="真实姓名"><el-input v-model="form.realName" maxlength="64" /></el-form-item>
@@ -70,6 +72,7 @@ export default {
       loading: false,
       submitting: false,
       applyDialog: false,
+      errorText: '',
       pet: {},
       form: this.emptyForm()
     }
@@ -82,14 +85,26 @@ export default {
   created() {
     this.load()
   },
+  watch: {
+    '$route.params.id'() {
+      this.load()
+    }
+  },
   methods: {
     emptyForm() {
       return { realName: '', phone: '', city: '', housingType: '', petExperience: '', applyReason: '', commitment: '' }
     },
     load() {
       this.loading = true
+      this.errorText = ''
+      this.pet = {}
       getAdoption(this.$route.params.id).then(res => {
         this.pet = res.data || {}
+        if (!this.pet.id) {
+          this.errorText = res.msg || '待领养宠物不存在或暂未公开'
+        }
+      }).catch(error => {
+        this.errorText = error && error.message ? error.message : '详情加载失败，请稍后重试'
       }).finally(() => {
         this.loading = false
       })

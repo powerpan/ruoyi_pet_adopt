@@ -206,7 +206,9 @@ public class PetManagerController extends BaseController {
         if (!canTransitionAdoptionApplication(exists.getStatus(), application.getStatus())) {
             return error("当前申请状态不能更新为\"" + adoptionApplicationStatusText(application.getStatus()) + "\"");
         }
-        if (application.getStatus() != null && application.getStatus() == 5) {
+        boolean scheduling = application.getStatus() != null && application.getStatus() == 5;
+        boolean adjustingSchedule = scheduling && exists.getStatus() != null && exists.getStatus() == 5;
+        if (scheduling) {
             if (exists.getStatus() == null || (exists.getStatus() != 1 && exists.getStatus() != 5)) {
                 return error("请先进入沟通，再安排看宠");
             }
@@ -220,8 +222,19 @@ public class PetManagerController extends BaseController {
             if (scheduledCount > 0) {
                 return error("该宠物已有约看中的申请，请先处理原约看安排");
             }
-            if (pet.getStatus() != null && pet.getStatus() != 2 && pet.getStatus() != 3) {
+            if (adjustingSchedule && pet.getStatus() != null && pet.getStatus() != 2 && pet.getStatus() != 3) {
                 return error("当前宠物状态不能安排看宠预约");
+            }
+            if (!adjustingSchedule) {
+                int petRows = adoptionPetMapper.update(null, new UpdateWrapper<PetAdoptionPet>()
+                        .eq("id", pet.getId())
+                        .eq("status", 2)
+                        .set("status", 3)
+                        .set("update_by", getUsername())
+                        .set("update_time", new Date()));
+                if (petRows == 0) {
+                    return error("该宠物已有约看中的申请或状态已变化，请刷新后重试");
+                }
             }
         }
 
@@ -238,10 +251,13 @@ public class PetManagerController extends BaseController {
                 .eq("id", exists.getId())
                 .eq("status", exists.getStatus()));
         if (rows == 0) {
+            if (scheduling && !adjustingSchedule) {
+                throw new ServiceException("申请状态已变化，请刷新后重试");
+            }
             return error("申请状态已变化，请刷新后重试");
         }
 
-        if (application.getStatus() != null && application.getStatus() == 5) {
+        if (adjustingSchedule) {
             int petRows = adoptionPetMapper.update(null, new UpdateWrapper<PetAdoptionPet>()
                     .eq("id", pet.getId())
                     .in("status", Arrays.asList(2, 3))
